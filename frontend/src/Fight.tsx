@@ -46,6 +46,8 @@ import {
   fx,
   soundEvent,
   ambience,
+  playBattleVoice,
+  stopBattleVoice,
   items,
   coins,
   neutral,
@@ -136,18 +138,18 @@ export function Fight({
     if (remaining(p, i))
       message(
         (o.te ? teActions[i] : actions[i]) +
-          " · " +
-          (remaining(p, i) / 30).toFixed(1) +
-          "s",
+        " · " +
+        (remaining(p, i) / 30).toFixed(1) +
+        "s",
       );
     else if (price[i] > p.meter)
       message(
         t("Build power", "శక్తి సేకరించండి") +
-          " · " +
-          p.meter +
-          "/" +
-          price[i] +
-          "%",
+        " · " +
+        p.meter +
+        "/" +
+        price[i] +
+        "%",
       );
     else if (costs(p)[i] > p.sp)
       message(t("Need stamina", "శక్తి కావాలి") + " · " + costs(p)[i] + " SP");
@@ -157,9 +159,9 @@ export function Fight({
     )
       message(
         t("Recovering", "కోలుకుంటోంది") +
-          " · " +
-          ((duration(p) - p.age) / 30).toFixed(1) +
-          "s",
+        " · " +
+        ((duration(p) - p.age) / 30).toFixed(1) +
+        "s",
       );
     else {
       ctrl.current.tap = (ctrl.current.tap || 0) | (1 << i);
@@ -173,10 +175,31 @@ export function Fight({
       for (const e of p.events) {
         if (e.id <= played.current[index]) continue;
         played.current[index] = e.id;
-        if (e.life > 6) soundEvent(o, e.kind, signature(p.bird).tone);
+
+        if (e.life > 6) {
+          soundEvent(o, e.kind, signature(p.bird).tone);
+
+          if (
+            s.state === "active" &&
+            !s.pause &&
+            !s.result &&
+            ["strike", "leftHit", "rightHit", "aerial",
+              "first", "second", "third", "signature", "clash"].includes(e.kind)
+          ) {
+            playBattleVoice(o);
+          }
+        }
       }
     }
   }, [s.f[0].serial, s.f[1].serial]);
+
+  useEffect(() => {
+    if (s.state !== "active" || s.pause || s.result || o.mute) {
+      stopBattleVoice();
+    }
+  }, [s.state, s.pause, s.result, o.mute]);
+
+  useEffect(() => () => stopBattleVoice(), []);
   const recent = f.events
     .slice()
     .reverse()
@@ -196,19 +219,19 @@ export function Fight({
   const spec = signature(f.bird);
   const callout = recent
     ? {
-        color: recent.kind === "special" ? spec.accent : "#ffdb80",
-        text: (
-          {
-            special: t(spec.name, spec.te),
-            ultimate: t("Ultimate", "అల్టిమేట్"),
-            boost: boostName(boosts.indexOf(f.boost), o.te),
-            miss: t("Miss", "తప్పింది"),
-            guard: t("Blocked", "రక్షణ"),
-            clash: t("Aerial clash", "గాలిలో పోరు"),
-            finish: t("Ultimate hit", "అల్టిమేట్ దెబ్బ"),
-          } as Record<string, string>
-        )[recent.kind],
-      }
+      color: recent.kind === "special" ? spec.accent : "#ffdb80",
+      text: (
+        {
+          special: t(spec.name, spec.te),
+          ultimate: t("Ultimate", "అల్టిమేట్"),
+          boost: boostName(boosts.indexOf(f.boost), o.te),
+          miss: t("Miss", "తప్పింది"),
+          guard: t("Blocked", "రక్షణ"),
+          clash: t("Aerial clash", "గాలిలో పోరు"),
+          finish: t("Ultimate hit", "అల్టిమేట్ దెబ్బ"),
+        } as Record<string, string>
+      )[recent.kind],
+    }
     : null;
   const audible = !s.pause && !r;
   useEffect(() => {
@@ -219,9 +242,15 @@ export function Fight({
   useEffect(() => {
     if (ticks > 0 && ticks <= 3) fx(o, "count");
   }, [ticks]);
+  const victoryRound = useRef<string | null>(null);
+
   useEffect(() => {
-    if (r && !draw) fx(o, "cheer");
-  }, [!!r]);
+    if (!r || r.winner === null) return;
+    if (victoryRound.current === s.id) return;
+
+    victoryRound.current = s.id;
+    fx(o, r.winner === me ? "victory" : "cheer");
+  }, [r?.winner, me, s.id, o]);
   useLayoutEffect(() => {
     const down = new Set<string>();
     function release() {

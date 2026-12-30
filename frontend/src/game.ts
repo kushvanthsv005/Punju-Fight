@@ -174,10 +174,10 @@ export async function request(path: string, body?: object) {
     "/api/" + path,
     body
       ? {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "X-Game": "punju" },
-          body: JSON.stringify(body),
-        }
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Game": "punju" },
+        body: JSON.stringify(body),
+      }
       : {},
   );
   if (!res.ok) {
@@ -192,19 +192,44 @@ export async function request(path: string, body?: object) {
 }
 let audio: AudioContext | undefined;
 const crowd = new Audio("/cheer.mp3");
+const rooster = new Audio("/cheer2.mpeg");
+const battleBird = new Audio("/battle-rooster.mpeg");
+battleBird.preload = "auto";
+
+export function playBattleVoice(o: Options) {
+  if (o.mute || o.volume <= 0) return;
+  if (!battleBird.paused && !battleBird.ended) return;
+
+  battleBird.volume = (o.volume / 100) * 0.55;
+  battleBird.playbackRate = 0.9 + Math.random() * 0.2;
+  battleBird.currentTime = 0;
+  void battleBird.play().catch(() => {});
+}
+
+export function stopBattleVoice() {
+  battleBird.pause();
+  battleBird.currentTime = 0;
+}
 export function unlock() {
   audio ??= new AudioContext();
   if (audio.state === "suspended") void audio.resume();
 }
 export function volume(o: Options) {
-  crowd.volume = o.mute ? 0 : o.volume / 100;
+  const level = o.mute ? 0 : o.volume / 100;
+  crowd.volume = level * 0.65;
+  rooster.volume = level;
 }
 export function fx(o: Options, kind: string) {
   if (o.mute || !o.volume || !audio) return;
-  if (kind === "cheer") {
+  if (kind === "cheer" || kind === "victory") {
     volume(o);
     crowd.currentTime = 0;
-    void crowd.play().catch(() => {});
+    void crowd.play().catch(() => { });
+
+    if (kind === "victory") {
+      rooster.currentTime = 0;
+      void rooster.play().catch(() => { });
+    }
     return;
   }
   const a = audio,
