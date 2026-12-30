@@ -7,7 +7,7 @@ RUN npm run build
 
 FROM python:3.12-slim
 WORKDIR /game
-COPY requirements.txt .
+COPY backend/requirements.txt requirements.txt
 RUN python -m pip install --no-cache-dir -r requirements.txt && useradd -m player
 COPY backend/ backend/
 COPY --from=client /client/dist frontend/dist
