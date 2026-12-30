@@ -1,0 +1,11 @@
+<!doctype html><html><head><title>Venue capture</title></head><body style="margin:0"><div style="width:100vw;height:100vh" id="root"></div><script type="module">
+import React from 'react'
+import {createRoot} from 'react-dom/client'
+import {defaults} from './src/game'
+import {Panorama} from './src/Scene'
+const root=createRoot(document.querySelector('#root'))
+window.captureArena=id=>{
+ window.loaded=false
+ root.render(React.createElement(Panorama,{id,opts:defaults,onLoad:()=>{window.loaded=true},still:true}))
+}
+</script></body></html>

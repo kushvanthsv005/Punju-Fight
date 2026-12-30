@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: punju
+      POSTGRES_DB: punju
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python configure.py first}
+    volumes:
+      - punju-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U punju -d punju"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+  game:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://punju:${POSTGRES_PASSWORD}@db:5432/punju
+      JWT_SECRET: ${JWT_SECRET:?Run python configure.py first}
+      SECURE_COOKIE: ${SECURE_COOKIE:-false}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
+    ports:
+      - "8000:8000"
+volumes:
+  punju-data:

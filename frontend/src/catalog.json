@@ -1,0 +1,641 @@
+[
+  {
+    "id": "r0",
+    "name": "Dega",
+    "te": "డేగ",
+    "slot": "bird",
+    "colors": [
+      "#bc341a",
+      "#f68a29",
+      "#81231a",
+      "#152f36",
+      "#175957"
+    ],
+    "price": 5000,
+    "rarity": "Classic",
+    "stats": [
+      66,
+      71,
+      84,
+      79
+    ],
+    "shape": [
+      0.91,
+      0.9,
+      0.84,
+      0.8
+    ]
+  },
+  {
+    "id": "r1",
+    "name": "Erra Dega",
+    "te": "ఎర్ర డేగ",
+    "slot": "bird",
+    "colors": [
+      "#be151a",
+      "#ff5827",
+      "#78172a",
+      "#271b2e",
+      "#702842"
+    ],
+    "price": 12500,
+    "rarity": "Rare",
+    "stats": [
+      73,
+      82,
+      77,
+      68
+    ],
+    "shape": [
+      0.98,
+      1.03,
+      1.095,
+      0.87
+    ]
+  },
+  {
+    "id": "r2",
+    "name": "Nalla Dega",
+    "te": "నల్ల డేగ",
+    "slot": "bird",
+    "colors": [
+      "#7e211b",
+      "#eb512c",
+      "#26181c",
+      "#151720",
+      "#3d4159"
+    ],
+    "price": 25000,
+    "rarity": "Epic",
+    "stats": [
+      80,
+      72,
+      70,
+      78
+    ],
+    "shape": [
+      1.05,
+      0.95,
+      1.005,
+      0.94
+    ]
+  },
+  {
+    "id": "r3",
+    "name": "Kaki Dega",
+    "te": "కాకి డేగ",
+    "slot": "bird",
+    "colors": [
+      "#331e28",
+      "#c53d24",
+      "#182129",
+      "#131722",
+      "#206067"
+    ],
+    "price": 20000,
+    "rarity": "Epic",
+    "stats": [
+      68,
+      83,
+      82,
+      67
+    ],
+    "shape": [
+      0.92,
+      1.08,
+      0.915,
+      1.01
+    ]
+  },
+  {
+    "id": "r4",
+    "name": "Kodi Dega",
+    "te": "కోడి డేగ",
+    "slot": "bird",
+    "colors": [
+      "#c24b24",
+      "#eab276",
+      "#8a3324",
+      "#332225",
+      "#b97753"
+    ],
+    "price": 10500,
+    "rarity": "Rare",
+    "stats": [
+      75,
+      73,
+      75,
+      77
+    ],
+    "shape": [
+      0.99,
+      1.0,
+      1.17,
+      1.08
+    ]
+  },
+  {
+    "id": "r5",
+    "name": "Nemali",
+    "te": "నెమలి",
+    "slot": "bird",
+    "colors": [
+      "#e39323",
+      "#ffe18a",
+      "#b96d18",
+      "#123c56",
+      "#129081"
+    ],
+    "price": 15000,
+    "rarity": "Rare",
+    "stats": [
+      82,
+      84,
+      68,
+      66
+    ],
+    "shape": [
+      1.06,
+      0.92,
+      1.08,
+      1.15
+    ]
+  },
+  {
+    "id": "r6",
+    "name": "Tella Nemali",
+    "te": "తెల్ల నెమలి",
+    "slot": "bird",
+    "colors": [
+      "#f5e8d4",
+      "#fff5b9",
+      "#e4d4b2",
+      "#365275",
+      "#78abbb"
+    ],
+    "price": 28500,
+    "rarity": "Epic",
+    "stats": [
+      70,
+      74,
+      80,
+      76
+    ],
+    "shape": [
+      0.93,
+      1.05,
+      0.99,
+      1.22
+    ]
+  },
+  {
+    "id": "r7",
+    "name": "Kodi Nemali",
+    "te": "కోడి నెమలి",
+    "slot": "bird",
+    "colors": [
+      "#af5f18",
+      "#ffb834",
+      "#845029",
+      "#16545c",
+      "#49a171"
+    ],
+    "price": 9500,
+    "rarity": "Classic",
+    "stats": [
+      77,
+      85,
+      73,
+      65
+    ],
+    "shape": [
+      1.0,
+      0.97,
+      0.9,
+      0.8
+    ]
+  },
+  {
+    "id": "r8",
+    "name": "Kaki Nemali",
+    "te": "కాకి నెమలి",
+    "slot": "bird",
+    "colors": [
+      "#353039",
+      "#f8c855",
+      "#1c252c",
+      "#101828",
+      "#416db2"
+    ],
+    "price": 35500,
+    "rarity": "Legendary",
+    "stats": [
+      84,
+      75,
+      66,
+      75
+    ],
+    "shape": [
+      1.07,
+      1.1,
+      1.155,
+      0.87
+    ]
+  },
+  {
+    "id": "r9",
+    "name": "Pacha Nemali",
+    "te": "పచ్చ నెమలి",
+    "slot": "bird",
+    "colors": [
+      "#747b2b",
+      "#edd959",
+      "#266b58",
+      "#0b353c",
+      "#32b696"
+    ],
+    "price": 42500,
+    "rarity": "Legendary",
+    "stats": [
+      72,
+      65,
+      78,
+      85
+    ],
+    "shape": [
+      0.94,
+      1.02,
+      1.065,
+      0.94
+    ]
+  },
+  {
+    "id": "r10",
+    "name": "Pacha Kaki",
+    "te": "పచ్చ కాకి",
+    "slot": "bird",
+    "colors": [
+      "#1d3f39",
+      "#3b9278",
+      "#1a2625",
+      "#09242b",
+      "#178f75"
+    ],
+    "price": 30000,
+    "rarity": "Epic",
+    "stats": [
+      79,
+      76,
+      71,
+      74
+    ],
+    "shape": [
+      1.01,
+      0.94,
+      0.975,
+      1.01
+    ]
+  },
+  {
+    "id": "r11",
+    "name": "Tella Kaki",
+    "te": "తెల్ల కాకి",
+    "slot": "bird",
+    "colors": [
+      "#e0e2dd",
+      "#fafae3",
+      "#292937",
+      "#15212a",
+      "#667686"
+    ],
+    "price": 18000,
+    "rarity": "Rare",
+    "stats": [
+      67,
+      66,
+      83,
+      84
+    ],
+    "shape": [
+      1.08,
+      1.07,
+      0.885,
+      1.08
+    ]
+  },
+  {
+    "id": "r12",
+    "name": "Kokkirayi",
+    "te": "కొక్కిరాయి",
+    "slot": "bird",
+    "colors": [
+      "#272733",
+      "#df7735",
+      "#1f1a24",
+      "#111a29",
+      "#f4d6a2"
+    ],
+    "price": 22000,
+    "rarity": "Epic",
+    "stats": [
+      74,
+      77,
+      76,
+      73
+    ],
+    "shape": [
+      0.95,
+      0.99,
+      1.14,
+      1.15
+    ]
+  },
+  {
+    "id": "r13",
+    "name": "Setuva",
+    "te": "సేతువ",
+    "slot": "bird",
+    "colors": [
+      "#f2dfc9",
+      "#fffbe5",
+      "#fff6e1",
+      "#d8d4cf",
+      "#fff8e4"
+    ],
+    "price": 16000,
+    "rarity": "Rare",
+    "stats": [
+      81,
+      67,
+      69,
+      83
+    ],
+    "shape": [
+      1.02,
+      0.91,
+      1.05,
+      1.22
+    ]
+  },
+  {
+    "id": "r14",
+    "name": "Hamsa",
+    "te": "హంస",
+    "slot": "bird",
+    "colors": [
+      "#fff8ec",
+      "#f2d193",
+      "#f3ded1",
+      "#a7bdd7",
+      "#ffeede"
+    ],
+    "price": 50000,
+    "rarity": "Legendary",
+    "stats": [
+      69,
+      78,
+      81,
+      72
+    ],
+    "shape": [
+      1.09,
+      1.04,
+      0.96,
+      0.8
+    ]
+  },
+  {
+    "id": "r15",
+    "name": "Rasangi",
+    "te": "రసంగి",
+    "slot": "bird",
+    "colors": [
+      "#b06a20",
+      "#f6b741",
+      "#b77438",
+      "#532d26",
+      "#e1a263"
+    ],
+    "price": 8500,
+    "rarity": "Classic",
+    "stats": [
+      76,
+      68,
+      74,
+      82
+    ],
+    "shape": [
+      0.96,
+      0.96,
+      0.87,
+      0.87
+    ]
+  },
+  {
+    "id": "r16",
+    "name": "Nalla Kakkera",
+    "te": "నల్ల కక్కెర",
+    "slot": "bird",
+    "colors": [
+      "#302c42",
+      "#9a8795",
+      "#211f29",
+      "#121428",
+      "#66518c"
+    ],
+    "price": 26000,
+    "rarity": "Epic",
+    "stats": [
+      83,
+      79,
+      67,
+      71
+    ],
+    "shape": [
+      1.03,
+      1.09,
+      1.125,
+      0.94
+    ]
+  },
+  {
+    "id": "r17",
+    "name": "Nemali Kakkera",
+    "te": "నెమలి కక్కెర",
+    "slot": "bird",
+    "colors": [
+      "#cf933f",
+      "#ffe679",
+      "#263155",
+      "#192941",
+      "#5b98c1"
+    ],
+    "price": 38000,
+    "rarity": "Legendary",
+    "stats": [
+      71,
+      69,
+      79,
+      81
+    ],
+    "shape": [
+      1.1,
+      1.01,
+      1.035,
+      1.01
+    ]
+  },
+  {
+    "id": "r18",
+    "name": "Pingala",
+    "te": "పింగళ",
+    "slot": "bird",
+    "colors": [
+      "#e8c594",
+      "#fff6e3",
+      "#ebdcc7",
+      "#292635",
+      "#c78c56"
+    ],
+    "price": 12000,
+    "rarity": "Rare",
+    "stats": [
+      78,
+      80,
+      72,
+      70
+    ],
+    "shape": [
+      0.97,
+      0.93,
+      0.945,
+      1.08
+    ]
+  },
+  {
+    "id": "r19",
+    "name": "Savala",
+    "te": "సవల",
+    "slot": "bird",
+    "colors": [
+      "#232331",
+      "#505568",
+      "#ab6541",
+      "#20242d",
+      "#b88458"
+    ],
+    "price": 7000,
+    "rarity": "Classic",
+    "stats": [
+      66,
+      70,
+      84,
+      80
+    ],
+    "shape": [
+      1.04,
+      1.06,
+      0.855,
+      1.15
+    ]
+  },
+  {
+    "id": "g0",
+    "slot": "blade",
+    "name": "Sun Fang",
+    "te": "సూర్య కిరణం",
+    "price": 2500,
+    "rarity": "Rare",
+    "colors": [
+      "#ffa51b"
+    ]
+  },
+  {
+    "id": "g1",
+    "slot": "blade",
+    "name": "Moon Arc",
+    "te": "చంద్ర రేఖ",
+    "price": 6000,
+    "rarity": "Epic",
+    "colors": [
+      "#52deff"
+    ]
+  },
+  {
+    "id": "g2",
+    "slot": "blade",
+    "name": "Lotus Edge",
+    "te": "పద్మం",
+    "price": 9000,
+    "rarity": "Legendary",
+    "colors": [
+      "#ff61a8"
+    ]
+  },
+  {
+    "id": "g3",
+    "slot": "guard",
+    "name": "Brass Mantle",
+    "te": "కంచు కవచం",
+    "price": 3500,
+    "rarity": "Rare",
+    "colors": [
+      "#cc792b"
+    ]
+  },
+  {
+    "id": "g4",
+    "slot": "guard",
+    "name": "Jade Aegis",
+    "te": "పచ్చ కవచం",
+    "price": 7500,
+    "rarity": "Epic",
+    "colors": [
+      "#29bfa2"
+    ]
+  },
+  {
+    "id": "g5",
+    "slot": "guard",
+    "name": "Regal Crest",
+    "te": "రాజ కవచం",
+    "price": 11000,
+    "rarity": "Legendary",
+    "colors": [
+      "#ffc149"
+    ]
+  },
+  {
+    "id": "g6",
+    "slot": "skin",
+    "name": "Indigo Tide",
+    "te": "నీలి అల",
+    "price": 4500,
+    "rarity": "Rare",
+    "colors": [
+      "#264cba"
+    ]
+  },
+  {
+    "id": "g7",
+    "slot": "skin",
+    "name": "Ember Silk",
+    "te": "నిప్పు పట్టు",
+    "price": 8000,
+    "rarity": "Epic",
+    "colors": [
+      "#e03415"
+    ]
+  },
+  {
+    "id": "g8",
+    "slot": "skin",
+    "name": "Amethyst",
+    "te": "ఊదా కాంతి",
+    "price": 12500,
+    "rarity": "Legendary",
+    "colors": [
+      "#883bce"
+    ]
+  }
+]

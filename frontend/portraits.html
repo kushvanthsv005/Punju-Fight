@@ -1,0 +1,31 @@
+<!doctype html>
+<body>
+  <script type="module">
+    import { makeBird, dispose } from "./src/model.ts";
+    import * as T from "three";
+    const r = new T.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      preserveDrawingBuffer: true,
+    });
+    r.setSize(400, 400);
+    const s = new T.Scene(),
+      c = new T.OrthographicCamera(-0.92, 0.92, 0.92, -0.92, 0.1, 20);
+    c.position.set(2, 1.95, 5);
+    c.lookAt(0.23, 1.412, 0);
+    const l = new T.DirectionalLight(0xffefdb, 2.22);
+    l.position.set(4, 5, 4);
+    const k = new T.DirectionalLight(0xffd191, 3.25);
+    k.position.set(-2, 3, -3);
+    s.add(new T.HemisphereLight(0xfffaff, 0xe4b9b0, 1.53), l, k);
+    window.paint = (i) => {
+      const bird = makeBird({ bird: "r" + i });
+      s.add(bird.root);
+      r.render(s, c);
+      const b = r.domElement.toDataURL("image/webp", 0.93);
+      s.remove(bird.root);
+      dispose(bird.root);
+      return b;
+    };
+  </script>
+</body>
