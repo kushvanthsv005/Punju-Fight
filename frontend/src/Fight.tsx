@@ -477,8 +477,9 @@ export function Fight({
               <small>WASD &nbsp; / &nbsp; ← ↑ ↓ →</small>
             )}
           </div>
-          <div className="actions">
+          <div className={"actions" + (o.visibleActions.some(v => !v) ? " custom-layout" : "")}>
             {icons.map((Icon, i) => {
+              if (!o.visibleActions[i]) return null;
               const time = remaining(f, i),
                 cost = costs(f)[i],
                 power = price[i];

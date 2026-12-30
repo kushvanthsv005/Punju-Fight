@@ -615,3 +615,7 @@
     width: 13.6vw;
   }
 }
+
+.match .touch .actions.custom-layout .act {
+  grid-area: auto;
+}

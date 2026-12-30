@@ -101,20 +101,24 @@ function getOptions(): Options {
         !keys.includes(candidate)
           ? candidate
           : [
-              "KeyQ",
-              "KeyE",
-              "KeyR",
-              "KeyT",
-              "KeyY",
-              "KeyP",
-              "KeyF",
-              "KeyG",
-              "KeyH",
-              ...defaults.keys,
-            ].find((key) => !keys.includes(key))!,
+            "KeyQ",
+            "KeyE",
+            "KeyR",
+            "KeyT",
+            "KeyY",
+            "KeyP",
+            "KeyF",
+            "KeyG",
+            "KeyH",
+            ...defaults.keys,
+          ].find((key) => !keys.includes(key))!,
       );
     }
-    return { ...defaults, ...old, keys };
+    const visibleActions = defaults.visibleActions.map(
+      (_, i) => old.visibleActions?.[i] !== false
+    );
+    if (!visibleActions.some(Boolean)) visibleActions[0] = true;
+    return { ...defaults, ...old, keys, visibleActions };
   } catch {
     return defaults;
   }
@@ -182,7 +186,7 @@ function App() {
   const refresh = () =>
     request("me")
       .then(setUser)
-      .catch(() => {});
+      .catch(() => { });
   const attempt = async (fn: () => Promise<void>) => {
     if (busy) return;
     setBusy(true);
@@ -198,13 +202,13 @@ function App() {
     if (!standalone)
       request("me")
         .then(apply)
-        .catch(() => {})
+        .catch(() => { })
         .finally(() => start(false));
   }, []);
   useEffect(() => {
     try {
       localStorage.setItem("pf-options", JSON.stringify(o));
-    } catch {}
+    } catch { }
     volume(o);
     document.documentElement.lang = o.te ? "te" : "en";
   }, [o]);
@@ -267,7 +271,7 @@ function App() {
         (location.hostname === "frontend-kushvanth.vercel.app"
           ? "wss://punju-fight.ethiodeploy.app"
           : (location.protocol === "https:" ? "wss://" : "ws://") +
-            location.host)
+          location.host)
       ).replace(/\/+$/, "");
       const remote = new URL(wsRoot).host !== location.host;
       let w: WebSocket;
@@ -537,6 +541,36 @@ function App() {
       </p>
     );
   }
+
+  function controlSelection() {
+  const count = o.visibleActions.filter(Boolean).length;
+  return (
+    <details className="tune">
+      <summary>
+        {t("Customize battle controls", "కంట్రోల్స్ ఎంచుకోండి")} ({count}/11)
+      </summary>
+      {actions.slice(0, 11).map((action, i) => (
+        <label key={action} className="toggle">
+          {o.te ? teActions[i] : action}
+          <input
+            type="checkbox"
+            checked={o.visibleActions[i]}
+            disabled={count === 1 && o.visibleActions[i]}
+            onChange={(e) => {
+              const visibleActions = [...o.visibleActions];
+              visibleActions[i] = e.target.checked;
+              set({ visibleActions });
+            }}
+          />
+        </label>
+      ))}
+      <button type="button" onClick={() =>
+        set({ visibleActions: [...defaults.visibleActions] })
+      }>{t("Show all controls", "అన్నీ చూపించు")}</button>
+    </details>
+  );
+}
+
   function tuning(offline = false) {
     return (
       <div className="tune">
@@ -653,7 +687,7 @@ function App() {
                         (roster.findIndex((b) => b.id === trainingBird) +
                           20 +
                           k) %
-                          20
+                        20
                       ].id,
                     )
                   }
@@ -752,16 +786,16 @@ function App() {
               {id
                 ? Object.keys(u.loadout).length > 1
                   ? names(
-                      Object.fromEntries(
-                        Object.entries(u.loadout).filter(([k]) => k !== "bird"),
-                      ),
-                      o.te,
-                    )
+                    Object.fromEntries(
+                      Object.entries(u.loadout).filter(([k]) => k !== "bird"),
+                    ),
+                    o.te,
+                  )
                   : t("No gear equipped", "సామగ్రి లేదు")
                 : t(
-                    "Preview • Choose your first rooster",
-                    "మీ మొదటి పుంజును ఎంచుకోండి",
-                  )}
+                  "Preview • Choose your first rooster",
+                  "మీ మొదటి పుంజును ఎంచుకోండి",
+                )}
             </p>
           </div>
         </div>
@@ -1122,9 +1156,9 @@ function App() {
             ? t("Waiting for a friend", "వేచి ఉండండి")
             : other.stake !== p.stake
               ? t(
-                  "Both players must choose the same amount.",
-                  "ఇద్దరూ ఒకే మొత్తం ఎంచుకోండి.",
-                )
+                "Both players must choose the same amount.",
+                "ఇద్దరూ ఒకే మొత్తం ఎంచుకోండి.",
+              )
               : !snap.accepted
                 ? t("The guest must accept the arena.", "అతిథి బరిని అంగీకరించాలి.")
                 : !other.loaded || !p.loaded
@@ -1132,9 +1166,9 @@ function App() {
                   : (p.balance ?? 0) < p.stake
                     ? t("Insufficient coins", "నాణేలు తక్కువ")
                     : t(
-                        "Both ready locks the coins. Leaving during play forfeits the round.",
-                        "ఇద్దరూ సిద్ధమైతే నాణేలు లాక్ అవుతాయి. ఆటలో వదిలేస్తే ఓటమి.",
-                      )}
+                      "Both ready locks the coins. Leaving during play forfeits the round.",
+                      "ఇద్దరూ సిద్ధమైతే నాణేలు లాక్ అవుతాయి. ఆటలో వదిలేస్తే ఓటమి.",
+                    )}
         </p>
         <div className="row">
           <button onClick={() => send("leave")}>{t("Cancel", "రద్దు")}</button>
@@ -1216,7 +1250,7 @@ function App() {
                     {v.event.startsWith("buy:")
                       ? itemName(v.event.slice(4))
                       : v.event.startsWith("lock:") ||
-                          v.event.startsWith("settle:")
+                        v.event.startsWith("settle:")
                         ? "#" + v.event.slice(-6)
                         : ""}
                   </span>
@@ -1302,6 +1336,7 @@ function App() {
               </label>
             ))}
             {tuning()}
+            {controlSelection()}
             <h3>{t("Action keys", "కీలు")}</h3>
             <div className="row wrap">
               {o.keys.map((key, i) => (
@@ -1344,33 +1379,33 @@ function App() {
                 ·{" "}
                 {o.te
                   ? [
-                      "దగ్గరగా దాడి చేయండి",
-                      "దూకి దాడి తప్పించుకోండి",
-                      "వేగంగా పక్కకు కదలండి",
-                      "శక్తివంతమైన దాడి",
-                      "నష్టం తగ్గించండి",
-                      "మూడు దాడులు. 28 SP.",
-                      "35% శక్తితో 4 సెకన్ల బూస్ట్.",
-                      "100% శక్తితో భారీ దాడి.",
-                      "ఎడమ కాలు · 18 SP",
-                      "కుడి కాలు · 22 SP",
-                      "దూకి దాడి · 24 SP",
-                      "వేగం, దాడి, రక్షణ, సత్తువలో ఒకటి ఎంచుకోండి.",
-                    ][i]
+                    "దగ్గరగా దాడి చేయండి",
+                    "దూకి దాడి తప్పించుకోండి",
+                    "వేగంగా పక్కకు కదలండి",
+                    "శక్తివంతమైన దాడి",
+                    "నష్టం తగ్గించండి",
+                    "మూడు దాడులు. 28 SP.",
+                    "35% శక్తితో 4 సెకన్ల బూస్ట్.",
+                    "100% శక్తితో భారీ దాడి.",
+                    "ఎడమ కాలు · 18 SP",
+                    "కుడి కాలు · 22 SP",
+                    "దూకి దాడి · 24 SP",
+                    "వేగం, దాడి, రక్షణ, సత్తువలో ఒకటి ఎంచుకోండి.",
+                  ][i]
                   : [
-                      "Hold to strike within 2.55 units. Costs 12.",
-                      "Leap over a hit. Costs 12.",
-                      "Dash in your movement direction or away. Costs 19.",
-                      "Your signature move. Check stamina cost and cooldown in the shop. Dodge or jump before it lands.",
-                      "Hold to absorb about 80% of a hit. Uses stamina.",
-                      "Three strikes for 28 stamina. Dodge between impacts.",
-                      "Spend 35% power for four seconds. Cooldown 10s.",
-                      "Spend 100% for a shockwave. Dodge, jump or block the windup.",
-                      "Quick left leap. 18 SP, 1.4s cooldown.",
-                      "Heavy right leap. 22 SP, 1.7s cooldown.",
-                      "Use Jump and Attack together for 24 SP.",
-                      "Cycle Speed, Power, Shield or Stamina. Then press Boost.",
-                    ][i]}
+                    "Hold to strike within 2.55 units. Costs 12.",
+                    "Leap over a hit. Costs 12.",
+                    "Dash in your movement direction or away. Costs 19.",
+                    "Your signature move. Check stamina cost and cooldown in the shop. Dodge or jump before it lands.",
+                    "Hold to absorb about 80% of a hit. Uses stamina.",
+                    "Three strikes for 28 stamina. Dodge between impacts.",
+                    "Spend 35% power for four seconds. Cooldown 10s.",
+                    "Spend 100% for a shockwave. Dodge, jump or block the windup.",
+                    "Quick left leap. 18 SP, 1.4s cooldown.",
+                    "Heavy right leap. 22 SP, 1.7s cooldown.",
+                    "Use Jump and Attack together for 24 SP.",
+                    "Cycle Speed, Power, Shield or Stamina. Then press Boost.",
+                  ][i]}
               </p>
             ))}
             <h3>{t("3 • Choose together", "3 • కలిసి ఎంచుకోండి")}</h3>
@@ -1492,4 +1527,4 @@ function App() {
 }
 createRoot(document.getElementById("root")!).render(<App />);
 if (!standalone && import.meta.env.PROD && "serviceWorker" in navigator)
-  navigator.serviceWorker.register("/sw.js").catch(() => {});
+  navigator.serviceWorker.register("/sw.js").catch(() => { });

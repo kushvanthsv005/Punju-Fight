@@ -143,6 +143,7 @@ export const actions = [
   "Boost type",
 ];
 export const defaults = {
+  visibleActions: actions.slice(0, 11).map(() => true),
   te: false,
   volume: 55,
   mute: false,
@@ -204,7 +205,11 @@ const pending = new Set<Clip>();
 const generation: Record<Clip, number> = { crowd: 0, victory: 0, battle: 0 };
 // Peak levels measured from the deployed recordings. Balance them while
 // preserving the user's mute and volume preferences.
-const clipGain: Record<Clip, number> = { crowd: 1.1, victory: 2.4, battle: 1.35 };
+const clipGain: Record<Clip, number> = {
+  crowd: 0.45,
+  victory: 3.6,
+  battle: 1.75,
+};
 let mediaLevel = defaults.volume / 100;
 
 function loadClip(name: Clip, context: AudioContext): Promise<AudioBuffer> {
@@ -253,7 +258,7 @@ function stopClip(name: Clip) {
   const current = playing.get(name);
   if (!current) return;
   playing.delete(name);
-  try { current.source.stop(); } catch {}
+  try { current.source.stop(); } catch { }
   current.source.disconnect();
   current.gain.disconnect();
 }
@@ -305,6 +310,7 @@ export function fx(o: Options, kind: string) {
   if (o.mute || !o.volume || !audio) return;
   if (kind === "cheer" || kind === "victory") {
     stopBattleVoice();
+    clipGain.crowd = kind === "cheer" ? 1.1 : 0.45;
     playClip("crowd", o);
     if (kind === "victory") playClip("victory", o);
     return;
