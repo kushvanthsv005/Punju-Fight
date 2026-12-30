@@ -192,8 +192,8 @@ export async function request(path: string, body?: object) {
 }
 let audio: AudioContext | undefined;
 const crowd = new Audio("/cheer.mp3");
-const rooster = new Audio("/cheer2.mpeg");
-const battleBird = new Audio("/battle-rooster.mpeg");
+const rooster = new Audio("/cheer2.mp3");
+const battleBird = new Audio("/battle-rooster.mp3");
 battleBird.preload = "auto";
 
 export function playBattleVoice(o: Options) {

@@ -27,8 +27,8 @@ const js = bytes(asset(".js"))
   .toString()
   .replaceAll("/mark.svg", inline("mark.svg"))
   .replaceAll("/cheer.mp3", inline("cheer.mp3"))
-  .replaceAll("/cheer2.mpeg", inline("cheer2.mpeg"))
-  .replaceAll("/battle-rooster.mpeg", inline("battle-rooster.mpeg"))
+  .replaceAll("/cheer2.mp3", inline("cheer2.mp3"))
+  .replaceAll("/battle-rooster.mp3", inline("battle-rooster.mp3"))
   .replaceAll("/village.webp", inline("village.webp"))
   .replaceAll("</script", "<\\/script");
 const birds = Object.fromEntries(
