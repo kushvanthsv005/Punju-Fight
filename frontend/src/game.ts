@@ -191,45 +191,122 @@ export async function request(path: string, body?: object) {
   return res.json();
 }
 let audio: AudioContext | undefined;
-const crowd = new Audio("/cheer.mp3");
-const rooster = new Audio("/cheer2.mp3");
-const battleBird = new Audio("/battle-rooster.mp3");
-battleBird.preload = "auto";
+const clipPaths = {
+  crowd: "/cheer.mp3",
+  victory: "/cheer2.mp3",
+  battle: "/battle-rooster.mp3",
+};
+type Clip = keyof typeof clipPaths;
+type Playback = { source: AudioBufferSourceNode; gain: GainNode };
+const clipBuffers = new Map<Clip, Promise<AudioBuffer>>();
+const playing = new Map<Clip, Playback>();
+const pending = new Set<Clip>();
+const generation: Record<Clip, number> = { crowd: 0, victory: 0, battle: 0 };
+// Peak levels measured from the deployed recordings. Balance them while
+// preserving the user's mute and volume preferences.
+const clipGain: Record<Clip, number> = { crowd: 1.1, victory: 2.4, battle: 1.35 };
+let mediaLevel = defaults.volume / 100;
+
+function loadClip(name: Clip, context: AudioContext): Promise<AudioBuffer> {
+  const cached = clipBuffers.get(name);
+  if (cached) return cached;
+  const next = fetch(clipPaths[name])
+    .then((res) => {
+      if (!res.ok) throw new Error(`${name} audio: HTTP ${res.status}`);
+      return res.arrayBuffer();
+    })
+    .then((data) => context.decodeAudioData(data))
+    .catch((err: unknown) => {
+      clipBuffers.delete(name);
+      throw err;
+    });
+  clipBuffers.set(name, next);
+  return next;
+}
+
+export function unlock() {
+  if (!audio || audio.state === "closed") {
+    audio = new AudioContext();
+    clipBuffers.clear();
+  }
+  const context = audio;
+  if (context.state === "suspended" || (context.state as string) === "interrupted") {
+    void context.resume().catch((err: unknown) => console.warn("Game audio unlock:", err));
+  }
+  for (const name of Object.keys(clipPaths) as Clip[]) {
+    void loadClip(name, context).catch((err: unknown) =>
+      console.warn("Game audio preload:", name, err),
+    );
+  }
+}
+
+export function volume(o: Options) {
+  mediaLevel = o.mute ? 0 : o.volume / 100;
+  for (const [name, playback] of playing) {
+    playback.gain.gain.value = mediaLevel * clipGain[name];
+  }
+}
+
+function stopClip(name: Clip) {
+  generation[name]++;
+  pending.delete(name);
+  const current = playing.get(name);
+  if (!current) return;
+  playing.delete(name);
+  try { current.source.stop(); } catch {}
+  current.source.disconnect();
+  current.gain.disconnect();
+}
+
+function playClip(name: Clip, o: Options, rate = 1) {
+  if (o.mute || o.volume <= 0 || !audio) return;
+  if (name === "battle" && (pending.has(name) || playing.has(name))) return;
+  const context = audio;
+  volume(o);
+  stopClip(name);
+  const version = generation[name];
+  pending.add(name);
+  void loadClip(name, context).then((buffer) => {
+    if (version !== generation[name]) return;
+    pending.delete(name);
+    if (context.state !== "running" || mediaLevel <= 0) {
+      console.warn("Game audio not running:", name, context.state);
+      return;
+    }
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    source.buffer = buffer;
+    source.playbackRate.value = rate;
+    gain.gain.value = mediaLevel * clipGain[name];
+    source.connect(gain).connect(context.destination);
+    const playback = { source, gain };
+    playing.set(name, playback);
+    source.onended = () => {
+      if (playing.get(name) === playback) playing.delete(name);
+      source.disconnect();
+      gain.disconnect();
+    };
+    source.start();
+  }).catch((err: unknown) => {
+    if (version === generation[name]) pending.delete(name);
+    console.warn("Game audio playback:", name, err);
+  });
+}
 
 export function playBattleVoice(o: Options) {
-  if (o.mute || o.volume <= 0) return;
-  if (!battleBird.paused && !battleBird.ended) return;
-
-  battleBird.volume = (o.volume / 100) * 0.55;
-  battleBird.playbackRate = 0.9 + Math.random() * 0.2;
-  battleBird.currentTime = 0;
-  void battleBird.play().catch(() => {});
+  playClip("battle", o, 0.9 + Math.random() * 0.2);
 }
 
 export function stopBattleVoice() {
-  battleBird.pause();
-  battleBird.currentTime = 0;
+  stopClip("battle");
 }
-export function unlock() {
-  audio ??= new AudioContext();
-  if (audio.state === "suspended") void audio.resume();
-}
-export function volume(o: Options) {
-  const level = o.mute ? 0 : o.volume / 100;
-  crowd.volume = level * 0.65;
-  rooster.volume = level;
-}
+
 export function fx(o: Options, kind: string) {
   if (o.mute || !o.volume || !audio) return;
   if (kind === "cheer" || kind === "victory") {
-    volume(o);
-    crowd.currentTime = 0;
-    void crowd.play().catch(() => { });
-
-    if (kind === "victory") {
-      rooster.currentTime = 0;
-      void rooster.play().catch(() => { });
-    }
+    stopBattleVoice();
+    playClip("crowd", o);
+    if (kind === "victory") playClip("victory", o);
     return;
   }
   const a = audio,
