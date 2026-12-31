@@ -39,6 +39,7 @@ import "./festival.css";
 import "./competition.css";
 import "./startup.css";
 import "./spectator.css";
+import "./mobile-landscape.css";
 import { Spectator, WatchEntry } from "./Spectator";
 import { LoadingScreen, LandscapePrompt } from "./Startup";
 import { Tournament, TournamentEntry, TournamentPanel } from "./Tournament";

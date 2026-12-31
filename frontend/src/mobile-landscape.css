@@ -1,0 +1,1529 @@
+/* Dedicated touch-landscape layout. Import LAST, after the existing arena,
+   festival, competition and spectator styles. Desktop and portrait are unchanged. */
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 1280px) and (any-pointer: coarse) {
+  :root {
+    --pf-inset-left: calc(8px + env(safe-area-inset-left, 0px));
+    --pf-inset-right: calc(8px + env(safe-area-inset-right, 0px));
+    --pf-inset-top: calc(4px + env(safe-area-inset-top, 0px));
+    --pf-inset-bottom: calc(5px + env(safe-area-inset-bottom, 0px));
+    --pf-action-w: clamp(50px, 14dvh, 68px);
+    --pf-action-h: clamp(44px, 12.8dvh, 55px);
+  }
+
+  /* A single viewport-sized app shell. Only designated menu/content regions
+     scroll; the entire page, game canvases and controls never need to scroll. */
+  html,
+  body,
+  #root {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    margin: 0;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .app {
+    width: 100%;
+    min-width: 0;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    --gap: 8px;
+    background-attachment: scroll;
+  }
+
+  .app > header {
+    position: relative;
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    gap: 6px;
+    padding: var(--pf-inset-top) var(--pf-inset-right) 4px var(--pf-inset-left);
+  }
+  .app > header > .row {
+    min-width: 0;
+    gap: 5px;
+  }
+  .app > header .brand {
+    font-size: clamp(17px, 3vw, 23px);
+    gap: 3px;
+  }
+  .app > header .brand img {
+    width: 22px;
+    height: 22px;
+    margin-right: 2px;
+  }
+  .app > header button {
+    min-height: 36px;
+    font-size: 12px;
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  .app > header button svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+  }
+  .app > header .player {
+    display: flex;
+    min-width: 0;
+    max-width: 120px;
+    overflow-wrap: anywhere;
+    line-height: 1.05;
+  }
+  .app > header .money {
+    padding: 0 3px;
+    font-size: 13px;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .app > nav {
+    position: relative;
+    bottom: auto;
+    flex: 0 0 auto;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
+    gap: 2px;
+    padding: 2px var(--pf-inset-right) var(--pf-inset-bottom)
+      var(--pf-inset-left);
+  }
+  .app > nav button {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+    min-height: 42px;
+    margin: 0;
+    padding: 3px 2px;
+    gap: 2px;
+    font-size: 11px;
+    letter-spacing: 0;
+    line-height: 1.05;
+  }
+  .app > nav button svg {
+    width: 16px;
+    height: 16px;
+  }
+  .app > nav button span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  .telugu.app > nav button {
+    font-size: 10px;
+    line-height: 1.15;
+  }
+
+  /* Tall content is reachable inside the bounded panel, never by dragging
+     the page sideways or scrolling the game shell. */
+  .app > .content {
+    flex: 1 1 0;
+    display: block;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 7px var(--pf-inset-right) 8px var(--pf-inset-left);
+    animation: none;
+  }
+  .app > .content:has(.festivalVeil) {
+    overflow: visible;
+  }
+  .content > .sheet:not(.home) {
+    margin: 0 auto;
+    min-width: 0;
+    max-width: 100%;
+    width: min(100%, 820px);
+    min-height: 0;
+    gap: 9px;
+    padding: 11px;
+    align-self: start;
+    overflow: visible;
+  }
+  .content .sheet h2 {
+    font-size: clamp(23px, 6.5dvh, 32px);
+    line-height: 1.12;
+  }
+  .content .sheet h3 {
+    font-size: 17px;
+    line-height: 1.15;
+  }
+  .content .sheet p {
+    font-size: 13px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .content .sheet button,
+  .content .sheet input {
+    min-width: 0;
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+  .content .sheet button.primary {
+    font-size: 15px;
+    min-height: 38px;
+  }
+  .content .sheet .row {
+    min-width: 0;
+    max-width: 100%;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .content .sheet form.row {
+    flex-wrap: nowrap;
+  }
+  .content .sheet form.row input {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .content .sheet .fighter-line {
+    min-width: 0;
+    gap: 6px;
+    padding: 4px 0;
+  }
+  .content .sheet .fighter-line img {
+    width: 43px;
+    height: auto;
+    flex-shrink: 0;
+  }
+  .content .sheet .fighter-line > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .content .sheet .fighter-line button {
+    flex-shrink: 0;
+  }
+  .content .leader {
+    min-width: 0;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+    gap: 6px;
+  }
+  .content .competition-pairs {
+    grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+    gap: 6px;
+  }
+  .content .competition-round {
+    margin: 8px 0;
+  }
+  .content .competition-pair {
+    padding: 7px;
+    gap: 4px;
+  }
+  .content .competition-members {
+    gap: 5px;
+    margin: 5px 0;
+  }
+  .content .competition-members span {
+    padding: 4px 8px;
+    overflow-wrap: anywhere;
+  }
+
+  /* Welcome/Register: do not apply the former tall portrait-only 255px
+     top padding at 640px landscape. Login remains beside the title/art. */
+  .app > .welcome {
+    flex: 1 1 0;
+    display: grid;
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    padding: calc(var(--pf-inset-top) + 41px) var(--pf-inset-right)
+      var(--pf-inset-bottom) var(--pf-inset-left);
+    background:
+      linear-gradient(
+        90deg,
+        #170d1270 0%,
+        #1b111579 39%,
+        #140f12eb 55%,
+        #120e10 100%
+      ),
+      url(/festival.webp) center / cover;
+    overflow: hidden;
+  }
+  .welcome .welcomeTop {
+    padding: var(--pf-inset-top) var(--pf-inset-right) 3px var(--pf-inset-left);
+    justify-content: space-between;
+    gap: 7px;
+  }
+  .welcome .welcomeTop .brand {
+    display: flex;
+    font-size: 20px;
+  }
+  .welcome .welcomeTop .brand img {
+    width: 24px;
+    height: 24px;
+  }
+  .welcome .welcomeTop button {
+    min-height: 35px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  .welcome .wordmark {
+    position: static;
+    top: auto;
+    bottom: auto;
+    left: auto;
+    width: 100%;
+    min-width: 0;
+    transform: rotate(-3deg);
+    text-align: center;
+  }
+  .welcome .wordmark h1 {
+    font-size: clamp(36px, 12dvh, 68px);
+    line-height: 0.96;
+    overflow-wrap: normal;
+  }
+  .welcome .wordmark small,
+  .welcome .wordmark strong {
+    display: block;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    padding: 0;
+    margin-top: 7px;
+  }
+  .welcome .auth {
+    width: min(100%, 420px);
+    min-width: 0;
+    min-height: 0;
+    max-height: 100%;
+    align-self: center;
+    justify-self: end;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 2px;
+  }
+  .welcome .auth h2 {
+    display: block;
+    margin: 3px 0 6px;
+    font-size: clamp(22px, 6.8dvh, 34px);
+    line-height: 1.02;
+  }
+  .welcome .auth .eyebrow {
+    display: flex;
+    font-size: 10px;
+    gap: 5px;
+  }
+  .welcome .auth .switch {
+    padding: 2px;
+  }
+  .welcome .auth .switch button {
+    min-height: 31px;
+    padding: 4px;
+    font-size: 12px;
+  }
+  .welcome .auth form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 8px;
+    align-items: end;
+  }
+  .welcome .auth form > .bonus,
+  .welcome .auth form > .primary {
+    grid-column: 1 / -1;
+  }
+  .welcome .auth label {
+    min-width: 0;
+    margin: 4px 0 1px;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .welcome .auth .input {
+    margin-top: 3px;
+    padding-inline: 7px;
+    gap: 6px;
+  }
+  .welcome .auth .input input {
+    min-height: 32px;
+    padding: 5px 0;
+    font-size: 16px;
+  }
+  .welcome .auth .input svg {
+    width: 15px;
+    height: 15px;
+  }
+  .welcome .auth .bonus {
+    margin: 5px 0;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .welcome .auth .primary {
+    min-height: 39px;
+    font-size: 17px;
+    padding: 5px 8px;
+  }
+  .welcome .auth .plain {
+    min-height: 31px;
+    margin-top: 4px;
+    font-size: 13px;
+    padding: 3px;
+  }
+  .welcome .auth .fine {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+
+  /* Compact home: three independent areas fit within the space between
+     header and navigation; full-size content stays accessible in its panel. */
+  .content.s0 {
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+  .home {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    height: 100%;
+    min-height: 0;
+    width: 100%;
+    padding: 4px 0;
+    gap: 8px;
+  }
+  .homeTitle {
+    min-width: 0;
+    width: auto;
+    align-self: center;
+    text-align: left;
+  }
+  .homeTitle .eyebrow {
+    display: flex;
+    font-size: 10px;
+    gap: 4px;
+    overflow-wrap: anywhere;
+  }
+  .homeTitle .eyebrow svg {
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+  }
+  .homeTitle h1 {
+    font-size: clamp(33px, 12dvh, 60px);
+    margin: 7px 0;
+    line-height: 0.87;
+  }
+  .homeTitle br {
+    display: initial;
+  }
+  .homeTitle h3 {
+    display: block;
+    font-size: 14px;
+    padding-left: 0;
+  }
+  .home .stage {
+    min-width: 0;
+    min-height: 0;
+  }
+  .home .stage .model {
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 0;
+    max-height: none;
+    margin: 0;
+  }
+  .home .modelLabel {
+    margin: 3px 0 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .home .modelLabel h2 {
+    font-size: 21px;
+    line-height: 1.1;
+    margin: 3px 0;
+  }
+  .home .modelLabel p {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .home .modelLabel small {
+    font-size: 10px;
+    gap: 4px;
+  }
+  .home .modelLabel svg {
+    width: 15px;
+    height: 15px;
+  }
+  .homeActions {
+    width: 100%;
+    min-width: 0;
+    align-self: center;
+    max-height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 8px;
+  }
+  .homeActions .record {
+    font-size: 10px;
+    margin-bottom: 5px;
+    gap: 3px;
+  }
+  .homeActions .record span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .homeActions .record b {
+    font-size: 20px;
+  }
+  .homeActions button {
+    min-width: 0;
+    min-height: 34px;
+    font-size: 13px;
+    padding: 5px;
+    gap: 4px;
+    white-space: normal;
+  }
+  .homeActions button svg {
+    width: 15px;
+    height: 15px;
+  }
+  .homeActions .primary {
+    font-size: 15px;
+    min-height: 38px;
+  }
+  .homeActions button + button {
+    margin-top: 4px;
+  }
+  .homeActions .plain {
+    min-height: 28px;
+    font-size: 11px;
+  }
+  .homeActions .rewardLink {
+    flex-wrap: wrap;
+  }
+  .homeActions .rewardLink span {
+    font-size: 12px;
+  }
+
+  /* Catalog and inspector each receive a real height budget; their item
+     grids/details scroll internally, with no fixed 400–550px minimum. */
+  .content .shop {
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    height: 100%;
+    min-height: 0;
+    max-width: 100%;
+    width: 100%;
+    margin: 0;
+    gap: 7px;
+  }
+  .shop .catalog,
+  .shop .inspect {
+    min-width: 0;
+    min-height: 0;
+    padding: 8px;
+    gap: 6px;
+  }
+  .shop .catalog {
+    overflow: hidden;
+  }
+  .shop .catalog h2 {
+    font-size: 22px;
+  }
+  .shop .catalog .row,
+  .shop .inspect .row {
+    min-width: 0;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .shop .catalog .switch {
+    padding: 2px;
+  }
+  .shop .catalog .switch button {
+    min-height: 31px;
+    font-size: 11px;
+    padding: 3px;
+  }
+  .shop .grid {
+    flex: 1 1 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(85px, 100%), 1fr));
+    grid-auto-rows: max-content;
+    min-height: 0;
+    min-width: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scroll-snap-type: none;
+    padding: 2px;
+    gap: 5px;
+  }
+  .shop .grid .card {
+    min-height: 0;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    padding: 0 3px 5px;
+    gap: 3px;
+  }
+  .shop .grid .card img,
+  .shop .grid .card > span {
+    height: clamp(49px, 18dvh, 83px);
+    width: 100%;
+    object-fit: contain;
+  }
+  .shop .grid .card b,
+  .shop .grid .card small {
+    overflow-wrap: anywhere;
+    font-size: 11px;
+  }
+  .shop .inspect {
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+  .shop .inspect .model {
+    flex: 0 0 auto;
+    height: clamp(90px, 28dvh, 150px);
+    min-height: 0;
+    width: 100%;
+  }
+  .shop .detail {
+    min-width: 0;
+  }
+  .shop .detail h2 {
+    font-size: 22px;
+    line-height: 1.1;
+  }
+  .shop .detail .sig-info {
+    margin: 3px 0;
+    font-size: 12px;
+  }
+  .shop .detail .stats {
+    gap: 5px 9px;
+  }
+  .shop .detail > .row {
+    margin-top: 6px;
+  }
+  .shop .detail button {
+    min-height: 38px;
+    font-size: 13px;
+    padding: 5px 7px;
+  }
+
+  /* Online lobby uses the available width; longer tournament and setup
+     content can still be reached by scrolling the content panel only. */
+  .content > .sheet.lobby {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "eyebrow title"
+      "fighter create"
+      "joinlabel joinform"
+      "rank watch"
+      "tour tour";
+    gap: 6px;
+  }
+  .lobby > .eyebrow {
+    grid-area: eyebrow;
+    align-self: center;
+    font-size: 11px;
+  }
+  .lobby > h2 {
+    grid-area: title;
+    text-align: right;
+  }
+  .lobby > .fighter-line {
+    grid-area: fighter;
+  }
+  .lobby > .primary {
+    grid-area: create;
+    align-self: center;
+  }
+  .lobby > p {
+    grid-area: joinlabel;
+    align-self: center;
+  }
+  .lobby > form {
+    grid-area: joinform;
+    align-self: center;
+  }
+  .lobby > .competition-card {
+    margin: 0;
+    padding: 7px;
+    min-width: 0;
+  }
+  .lobby > .competition-card:not(.watch-entry):not(:last-child) {
+    grid-area: rank;
+  }
+  .lobby > .watch-entry {
+    grid-area: watch;
+  }
+  .lobby > .competition-card h3 {
+    margin: 0 0 4px;
+    gap: 4px;
+    font-size: 16px;
+  }
+  .lobby > .competition-card h3 svg {
+    width: 17px;
+    height: 17px;
+  }
+  .lobby > .competition-card p {
+    font-size: 12px;
+    margin: 0 0 4px;
+  }
+  .lobby > .competition-card form {
+    margin-top: 4px;
+  }
+  .lobby > .competition-card:last-child {
+    grid-area: tour;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "title create" "description join";
+    gap: 5px;
+    align-items: center;
+  }
+  .lobby > .competition-card:last-child h3 {
+    grid-area: title;
+  }
+  .lobby > .competition-card:last-child p {
+    grid-area: description;
+  }
+  .lobby > .competition-card:last-child > button {
+    grid-area: create;
+  }
+  .lobby > .competition-card:last-child form {
+    grid-area: join;
+    margin: 0;
+  }
+
+  @media (min-width: 640px) {
+    .content > .sheet.lobby {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-areas:
+        "eyebrow title joinlabel"
+        "fighter create joinform"
+        "rank watch tour";
+      padding: 8px;
+      gap: 5px;
+    }
+    .lobby > h2 {
+      text-align: center;
+      font-size: 21px !important;
+    }
+    .lobby > p {
+      font-size: 11px !important;
+      text-align: center;
+    }
+    .lobby > .competition-card {
+      padding: 5px;
+      align-self: stretch;
+    }
+    .lobby > .competition-card:last-child {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 3px;
+    }
+    .lobby > .competition-card:last-child h3,
+    .lobby > .competition-card:last-child p {
+      margin-bottom: 0;
+    }
+    .lobby > .competition-card:last-child form {
+      margin-top: 1px;
+    }
+    .lobby > .competition-card h3 {
+      font-size: 15px;
+    }
+    .lobby > .competition-card p {
+      font-size: 11px;
+      line-height: 1.2;
+    }
+    .lobby .competition-card button {
+      font-size: 12px !important;
+    }
+    .lobby .competition-card form input {
+      font-size: 12px;
+    }
+  }
+
+  .content > .sheet.room {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 7px;
+  }
+  .room > .row,
+  .room > .offers,
+  .room > p {
+    grid-column: 1 / -1;
+  }
+  .room .pair {
+    min-width: 0;
+    gap: 5px;
+  }
+  .room .pair > div {
+    min-width: 0;
+    padding: 5px 3px;
+    gap: 2px;
+  }
+  .room .pair img {
+    height: 44px;
+    max-width: 100%;
+    object-fit: contain;
+  }
+  .room .pair h3 {
+    font-size: 16px;
+  }
+  .room .pair .available,
+  .room .pair small,
+  .room .pair p,
+  .room .pair .money {
+    font-size: 11px;
+  }
+  .room .location {
+    min-width: 0;
+    align-self: start;
+  }
+  .location .venueLink {
+    min-height: 62px;
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .location .venueLink b {
+    font-size: 20px;
+  }
+  .location .tag {
+    font-size: 11px;
+    padding: 4px;
+  }
+  .location .consent {
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .room .switch.stake {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .room .switch.stake button {
+    padding: 4px 2px;
+    font-size: 12px;
+  }
+  .room .bid {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 0.8fr);
+    min-width: 0;
+  }
+  .room .pot {
+    min-width: 0;
+    font-size: 15px;
+  }
+
+  .content > .sheet.training {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .training > .eyebrow {
+    align-self: center;
+  }
+  .training > h2 {
+    text-align: right;
+  }
+  .training > p:nth-child(3),
+  .training > .guide,
+  .training > .tune,
+  .training > .row {
+    grid-column: 1 / -1;
+  }
+  .training > .switch {
+    align-self: center;
+  }
+  .training > .sig-info {
+    align-self: center;
+    margin: 0;
+    font-size: 12px;
+  }
+  .training > .location {
+    min-width: 0;
+  }
+  .training > .guide span {
+    font-size: 11px;
+  }
+  .training > .guide kbd {
+    font-size: 10px;
+    padding: 2px 4px;
+  }
+  .training > button {
+    width: 100%;
+  }
+  /* Primary practice action stays near the top; long tips and key guide
+     remain reachable below in the internal content panel. */
+  .content > .sheet.training {
+    grid-template-areas:
+      "eyebrow title"
+      "difficulty start"
+      "fighter venue"
+      "description signature"
+      "how how"
+      "guide guide";
+  }
+  .training > .eyebrow {
+    grid-area: eyebrow;
+  }
+  .training > h2 {
+    grid-area: title;
+  }
+  .training > .switch {
+    grid-area: difficulty;
+  }
+  .training > button.primary {
+    grid-area: start;
+    align-self: center;
+  }
+  .training > .fighter-line {
+    grid-area: fighter;
+  }
+  .training > .location {
+    grid-area: venue;
+  }
+  .training > p:nth-child(3) {
+    grid-area: description;
+  }
+  .training > .sig-info {
+    grid-area: signature;
+  }
+  .training > p:not(.sig-info):not(.guide):not(:nth-child(3)) {
+    grid-area: how;
+  }
+  .training > .guide {
+    grid-area: guide;
+  }
+  .training > .plain,
+  .training > .tune,
+  .training > .row {
+    grid-column: 1 / -1;
+  }
+  .sheet.rewards .boxes {
+    grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr));
+  }
+  .sheet.rewards .giftbox {
+    min-height: 130px;
+    padding: 7px 4px;
+    gap: 5px;
+  }
+  .sheet.rewards .giftbox:last-child {
+    grid-column: auto;
+  }
+
+  /* Arena selector is itself a bounded modal: panoramic preview on the
+     left and its eight arena cards in a scrolling list on the right. */
+  .festivalVeil {
+    position: fixed;
+    inset: 0;
+    height: 100dvh;
+    padding: var(--pf-inset-top) var(--pf-inset-right) var(--pf-inset-bottom)
+      var(--pf-inset-left);
+    align-items: flex-start;
+    justify-content: center;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .festivalVeil .chooser {
+    margin: 0 auto;
+    width: min(100%, 1100px);
+    min-width: 0;
+    height: 100%;
+    min-height: 0;
+    padding: 8px;
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 7px;
+  }
+  .chooser > .row {
+    grid-column: 1 / -1;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .chooser h2 {
+    font-size: 26px;
+  }
+  .chooser .row button {
+    min-height: 36px;
+    padding: 5px 8px;
+    font-size: 13px;
+  }
+  .chooser .pano {
+    height: 100%;
+    min-height: 0;
+  }
+  .chooser .pano > div:last-child {
+    padding: 20px 8px 6px;
+  }
+  .chooser .pano h3 {
+    font-size: 20px;
+  }
+  .chooser .pano small {
+    font-size: 10px;
+  }
+  .chooser .sites {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: max-content;
+    gap: 5px;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .chooser .sites img {
+    height: clamp(33px, 11dvh, 55px);
+  }
+  .chooser .sites b {
+    font-size: 12px;
+    line-height: 1.1;
+    padding: 4px;
+    overflow-wrap: anywhere;
+  }
+  .chooser .foot {
+    min-width: 0;
+  }
+
+  /* MATCH: canvas and touch controls are bounded to the dynamic viewport. */
+  .match {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    max-width: 100%;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+  .match > .world,
+  .match > .veil,
+  .match > .confetti {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .match .hud {
+    top: var(--pf-inset-top);
+    left: var(--pf-inset-left);
+    right: calc(var(--pf-inset-right) + 48px);
+    width: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 47px minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 7px;
+    align-items: start;
+  }
+  .match .hud .meter {
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    grid-row: 1;
+  }
+  .match .hud .meter:first-child {
+    grid-column: 1;
+  }
+  .match .hud .meter:nth-child(2) {
+    grid-column: 3;
+  }
+  .match .hud .timer {
+    grid-row: 1;
+    grid-column: 2;
+    position: static;
+    transform: none;
+    width: 100%;
+    min-width: 0;
+    align-self: start;
+    font-size: 27px;
+    padding: 3px 1px;
+  }
+  .match .playerName {
+    gap: 4px;
+    line-height: 1.05;
+  }
+  .match .playerName b {
+    font-size: clamp(14px, 4.1dvh, 18px);
+  }
+  .match .playerName span {
+    display: inline;
+    min-width: 0;
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 10px;
+  }
+  .match .meter > div.health {
+    height: 15px;
+    margin: 3px 0 2px;
+  }
+  .match .meter > div.health strong {
+    font-size: 12px;
+    line-height: 1.05;
+  }
+  .match .meter > div.stamina {
+    height: 5px;
+    margin: 2px 0;
+  }
+  .match .powerline {
+    gap: 4px;
+    font-size: 10px;
+  }
+  .match .powerline b {
+    min-width: 26px;
+  }
+  .match .charge {
+    height: 6px;
+  }
+  .match .meter .badges {
+    margin-top: 3px;
+    gap: 3px;
+  }
+  .match .badges strong,
+  .match .badges em {
+    font-size: 11px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    padding: 2px 5px;
+  }
+  .match .meter .streak {
+    font-size: 18px;
+    line-height: 1;
+    margin-top: 3px;
+  }
+  .match .quit {
+    top: var(--pf-inset-top);
+    right: var(--pf-inset-right);
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    min-height: 42px;
+    padding: 6px;
+  }
+  .match .quit svg {
+    width: 18px;
+    height: 18px;
+  }
+  .match .feedback {
+    top: clamp(83px, 26dvh, 120px);
+    font-size: 12px;
+    white-space: normal;
+    max-width: 60%;
+    padding: 3px 8px;
+    text-align: center;
+  }
+  .match .controls {
+    left: var(--pf-inset-left);
+    right: var(--pf-inset-right);
+    bottom: var(--pf-inset-bottom);
+    width: auto;
+    max-width: none;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .match .controls .pad {
+    flex: 0 0 auto;
+    gap: 5px;
+  }
+  .match .controls .selector {
+    width: auto;
+    max-width: 130px;
+    min-height: 32px;
+    font-size: 13px;
+    gap: 5px;
+    padding: 4px 8px;
+    white-space: normal;
+  }
+  .match .selector svg {
+    width: 13px;
+    height: 13px;
+  }
+  .match .joystick {
+    width: clamp(77px, 24dvh, 112px);
+    height: auto;
+    aspect-ratio: 1;
+    flex: 0 0 auto;
+  }
+
+  /* Six columns, two rows for all eleven touch actions. This eliminates the
+     former three-row tall grid and retains a reachable bottom-right Attack.
+     Minimum 50x44 CSS-pixel tap targets; text remains visible. */
+  .match .touch .actions,
+  .match .keyboard .actions {
+    display: grid;
+    grid-template-columns: repeat(6, var(--pf-action-w));
+    grid-template-rows: repeat(2, var(--pf-action-h));
+    gap: 4px;
+    width: max-content;
+    height: auto;
+    max-width: 100%;
+    min-width: 0;
+    align-self: flex-end;
+    justify-content: end;
+  }
+  .match .touch .actions .act,
+  .match .keyboard .actions .act {
+    width: var(--pf-action-w);
+    height: var(--pf-action-h);
+    min-width: 0;
+    min-height: 44px;
+    aspect-ratio: auto;
+    margin: 0;
+    padding: 2px;
+    border-radius: 11px;
+    gap: 2px;
+    font-size: 11px;
+    line-height: 1.05;
+    overflow: visible;
+  }
+  .match .touch .act span,
+  .match .keyboard .act span {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+    line-height: 1.05;
+    font-size: clamp(10px, 2.8dvh, 12px);
+  }
+  .telugu .match .touch .act span,
+  .telugu .match .keyboard .act span {
+    font-size: 10px;
+    line-height: 1.15;
+  }
+  .match .touch .act svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  .match .touch .act b {
+    font-size: 13px;
+    line-height: 1.1;
+  }
+  .match .keyboard .act kbd {
+    font-size: 10px;
+    line-height: 1;
+    padding: 1px 3px;
+  }
+  .match .keyboard .pad {
+    flex-direction: column;
+    align-items: center;
+  }
+  .match .keyboard .pad small {
+    display: block;
+    font-size: 10px;
+    white-space: nowrap;
+    padding: 3px;
+  }
+  .match .touch .a6 {
+    grid-area: 1 / 1;
+  }
+  .match .touch .a7 {
+    grid-area: 1 / 2;
+  }
+  .match .touch .a3 {
+    grid-area: 1 / 3;
+  }
+  .match .touch .a5 {
+    grid-area: 1 / 4;
+  }
+  .match .touch .a8 {
+    grid-area: 1 / 5;
+  }
+  .match .touch .a9 {
+    grid-area: 1 / 6;
+  }
+  .match .touch .a4 {
+    grid-area: 2 / 2;
+  }
+  .match .touch .a2 {
+    grid-area: 2 / 3;
+  }
+  .match .touch .a10 {
+    grid-area: 2 / 4;
+  }
+  .match .touch .a1 {
+    grid-area: 2 / 5;
+  }
+  .match .touch .a0 {
+    grid-area: 2 / 6;
+  }
+  .match .touch .actions.custom-layout,
+  .match .keyboard .actions.custom-layout {
+    display: flex;
+    flex-wrap: wrap;
+    width: max-content;
+    max-width: calc(6 * var(--pf-action-w) + 20px);
+    justify-content: flex-end;
+  }
+  .match .actions.custom-layout .act {
+    grid-area: auto;
+    flex: 0 0 var(--pf-action-w);
+  }
+  .match .intro {
+    left: var(--pf-inset-left);
+    right: var(--pf-inset-right);
+    width: auto;
+    transform: none;
+    bottom: calc(var(--pf-inset-bottom) + 6px);
+    gap: 7px;
+  }
+  .match .intro > div {
+    padding: 7px;
+    min-width: 0;
+  }
+  .match .intro h2 {
+    font-size: 25px;
+  }
+  .match .count {
+    top: 29%;
+    font-size: clamp(75px, 25dvh, 125px);
+  }
+  .match .veil {
+    display: grid;
+    place-items: center;
+    padding: var(--pf-inset-top) var(--pf-inset-right) var(--pf-inset-bottom)
+      var(--pf-inset-left);
+  }
+  .match .veil .sheet {
+    margin: auto;
+    max-width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    touch-action: pan-y;
+    padding: 14px;
+    gap: 9px;
+  }
+  .match .veil .sheet h2 {
+    font-size: 28px;
+  }
+  .match .veil .sheet button {
+    min-height: 44px;
+  }
+
+  /* Victory / replay / cinematic finish stay in the same viewport and
+     keep all result buttons inside the safe area. */
+  .match .victory {
+    top: var(--pf-inset-top);
+    left: var(--pf-inset-left);
+    right: var(--pf-inset-right);
+    transform: none;
+    width: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .match .victory h1 {
+    font-size: clamp(32px, 10dvh, 49px);
+    line-height: 1;
+  }
+  .match .victory svg {
+    width: 26px;
+    height: 26px;
+  }
+  .match .victory strong {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .match .results {
+    position: absolute;
+    left: var(--pf-inset-left);
+    right: var(--pf-inset-right);
+    bottom: var(--pf-inset-bottom);
+    transform: none;
+    width: auto;
+    min-width: 0;
+    max-height: calc(
+      100dvh - var(--pf-inset-top) - var(--pf-inset-bottom) - 52px
+    );
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 5px 8px;
+    padding: 7px 9px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    touch-action: pan-y;
+  }
+  .match .results > .totals,
+  .match .results > .row {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .match .results .totals {
+    flex-wrap: wrap;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .match .results > div:not(.totals):not(.row) {
+    min-width: 0;
+  }
+  .match .results span {
+    font-size: 12px;
+    line-height: 1.16;
+    overflow-wrap: anywhere;
+  }
+  .match .results .gold {
+    font-size: 12px;
+    line-height: 1.15;
+  }
+  .match .results .row {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .match .results button,
+  .match .results button.primary {
+    min-width: 0;
+    flex: 1 1 0;
+    min-height: 44px;
+    font-size: 13px;
+    line-height: 1.12;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 4px;
+  }
+  .match .replay-banner {
+    top: var(--pf-inset-top);
+    width: min(
+      560px,
+      calc(100% - var(--pf-inset-left) - var(--pf-inset-right))
+    );
+    padding: 6px 9px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .match .replay-banner button {
+    min-height: 39px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .match .replay-banner progress {
+    height: 8px;
+  }
+  .match .slow-finish-frame {
+    box-shadow:
+      inset 0 4dvh #080608bb,
+      inset 0 -4dvh #080608bb;
+  }
+
+  /* Spectator scoreboard and result overlays use the same safe-area budget. */
+  .watch-view .watch-header {
+    inset: var(--pf-inset-top) var(--pf-inset-right) auto var(--pf-inset-left);
+    gap: 6px;
+  }
+  .watch-view .watch-header button {
+    min-height: 42px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .watch-view .watch-badge {
+    padding: 6px 8px;
+    gap: 4px;
+    font-size: 11px;
+  }
+  .watch-view .watch-score {
+    top: calc(var(--pf-inset-top) + 46px);
+    left: var(--pf-inset-left);
+    right: var(--pf-inset-right);
+    gap: 7px;
+  }
+  .watch-view .watch-fighter {
+    width: min(40%, 290px);
+    padding: 5px 7px;
+  }
+  .watch-view .watch-clock {
+    font-size: 24px;
+    padding: 4px 9px;
+  }
+  .watch-view .watch-waiting {
+    max-height: calc(
+      100dvh - var(--pf-inset-top) - var(--pf-inset-bottom) - 85px
+    );
+    overflow-y: auto;
+    touch-action: pan-y;
+    padding: 12px;
+    gap: 8px;
+  }
+  .watch-view .watch-result {
+    bottom: var(--pf-inset-bottom);
+    padding: 7px 16px;
+    width: max-content;
+    max-width: calc(100% - var(--pf-inset-left) - var(--pf-inset-right));
+  }
+  .watch-view .watch-result h2 {
+    font-size: 26px;
+    overflow-wrap: anywhere;
+  }
+  .watch-view .watch-connection {
+    bottom: var(--pf-inset-bottom);
+    max-width: calc(100% - var(--pf-inset-left) - var(--pf-inset-right));
+    padding: 6px 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .watch-view .watch-connection button {
+    min-height: 37px;
+    padding: 5px 7px;
+  }
+  .watch-view:has(.watch-connection) .watch-result {
+    bottom: calc(var(--pf-inset-bottom) + 52px);
+  }
+
+  /* Feedback and connection messages stay inside the safe area. */
+  .app > .toast,
+  .app > .notice,
+  .match > .notice {
+    max-width: calc(100% - var(--pf-inset-left) - var(--pf-inset-right));
+    padding: 8px 12px;
+    font-size: 13px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .app > .toast {
+    top: var(--pf-inset-top);
+  }
+}
+
+/* Extra-narrow touch landscape fallback: preserve tap size by using five
+   columns when six cannot fit next to the joystick and safe margins. */
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 560px) and (any-pointer: coarse) {
+  .match .touch .actions:not(.custom-layout),
+  .match .keyboard .actions:not(.custom-layout) {
+    grid-template-columns: repeat(5, var(--pf-action-w));
+    grid-template-rows: repeat(3, var(--pf-action-h));
+  }
+  .match .touch .actions:not(.custom-layout) .act {
+    grid-area: auto;
+  }
+  .match .touch .actions.custom-layout,
+  .match .keyboard .actions.custom-layout {
+    max-width: calc(5 * var(--pf-action-w) + 16px);
+  }
+  .app > header .player {
+    max-width: 80px;
+  }
+  .app > header .brand {
+    font-size: 15px;
+  }
+  .app > header .row {
+    gap: 3px;
+  }
+}
