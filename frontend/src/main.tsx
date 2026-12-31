@@ -73,6 +73,8 @@ import { Scene } from "./Scene";
 import { Practice } from "./practice";
 import { Tutorial, TutorialProgress } from "./tutorial";
 import "./tutorial.css";
+import { HudEditor } from "./HudEditor";
+import { sanitizeHudLayout } from "./hudLayout";
 import { Fight, teActions, keyName, names } from "./Fight";
 
 const standalone = document.documentElement.dataset.solo === "true";
@@ -130,7 +132,7 @@ function getOptions(): Options {
       (_, i) => old.visibleActions?.[i] !== false,
     );
     if (!visibleActions.some(Boolean)) visibleActions[0] = true;
-    return { ...defaults, ...old, keys, visibleActions };
+    return { ...defaults, ...old, keys, visibleActions, hudLayout: sanitizeHudLayout(old.hudLayout) };
   } catch {
     return defaults;
   }
@@ -171,6 +173,7 @@ function App() {
     try { return localStorage.getItem("pf-tutorial-v1") === "complete"; } catch { return false; }
   });
   const lesson = useRef<Tutorial | null>(null);
+  const [hudEditing, setHudEditing] = useState(false);
   const [watchCode, setWatchCode] = useState("");
   const [tournament, setTournament] = useState<Tournament | null>(null);
   const [tournamentCode, setTournamentCode] = useState("");
@@ -178,6 +181,7 @@ function App() {
   const [onlineMode, setOnlineMode] = useState("");
   const [arena, chooseArena] = useState(0);
   const [trainingBird, chooseTraining] = useState("r0");
+  useEffect(() => { if (code || tournamentCode || watchCode || solo) setHudEditing(false); }, [code, tournamentCode, watchCode, solo]);
   const ctrl = useRef(neutral()),
     socket = useRef<WebSocket | null>(null),
     current = useRef<Snapshot | null>(null);
@@ -695,6 +699,9 @@ function App() {
         <summary>
           {t("Customize battle controls", "కంట్రోల్స్ ఎంచుకోండి")} ({count}/11)
         </summary>
+        <button type="button" className="wide" disabled={!!code || !!tournamentCode || solo} onClick={() => setHudEditing(true)}>
+          {t("Edit HUD layout", "కంట్రోల్స్ అమరిక")}
+        </button>
         {actions.slice(0, 11).map((action, i) => (
           <label key={action} className="toggle">
             {o.te ? teActions[i] : action}
@@ -1756,6 +1763,14 @@ function App() {
             } else if (snap.mode !== "tournament") send("rematch");
           }}
         />
+      ) : hudEditing && !code && !tournamentCode && !watchCode ? (
+        <HudEditor opts={o} kit={user?.loadout.bird ? user.loadout : { bird: trainingBird }} arena={arena}
+          onCancel={() => setHudEditing(false)}
+          onSave={(hudLayout, visibleActions) => {
+            set({ hudLayout, visibleActions });
+            setHudEditing(false);
+          }}
+        />
       ) : !user && screen !== 9 ? (
         welcome()
       ) : (
@@ -1809,7 +1824,7 @@ function App() {
           )}
         </>
       )}
-      <LandscapePrompt enabled={!starting && !active && !watchCode} te={o.te} />
+      <LandscapePrompt enabled={!starting && !active && !watchCode && !hudEditing} te={o.te} />
       {link && code && <div className="notice">{link}</div>}
       {message && (
         <div role="alert" className="toast" onClick={() => notify("")}>

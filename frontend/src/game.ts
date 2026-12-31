@@ -1,4 +1,5 @@
 import data from "./catalog.json";
+import type { HudLayout } from "./hudLayout";
 export type Item = (typeof data)[number];
 export const items = Object.fromEntries(data.map((i) => [i.id, i])) as Record<
   string,
@@ -160,6 +161,7 @@ export const actions = [
 ];
 export const defaults = {
   visibleActions: actions.slice(0, 11).map(() => true),
+  hudLayout: null as HudLayout | null,
   te: false,
   volume: 55,
   mute: false,

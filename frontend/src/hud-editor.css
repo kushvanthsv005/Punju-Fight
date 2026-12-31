@@ -1,0 +1,109 @@
+/* Same usable, normalized control region in the editor and actual touch play.
+   Health HUD and Leave remain fixed above it. */
+.hud-space,
+.match .controls.custom-hud {
+  --hud-top: clamp(88px, 24dvh, 145px);
+  position:absolute;
+  top:calc(var(--pf-inset-top, env(safe-area-inset-top, 0px)) + var(--hud-top));
+  left:var(--pf-inset-left, calc(8px + env(safe-area-inset-left, 0px)));
+  right:var(--pf-inset-right, calc(8px + env(safe-area-inset-right, 0px)));
+  bottom:var(--pf-inset-bottom, calc(6px + env(safe-area-inset-bottom, 0px)));
+  width:auto;height:auto;max-width:none;min-height:0;
+  pointer-events:none;
+}
+.match.has-tutorial .hud-space,
+.match.has-tutorial .controls.custom-hud {
+  --hud-top: clamp(117px, 30dvh, 198px);
+}
+.match .controls.custom-hud {
+  display:block;
+  gap:0;
+  transform:none;
+}
+.match .controls.custom-hud .pad,
+.match .controls.custom-hud .actions {
+  display:contents !important;
+}
+.match .controls.custom-hud .act,
+.match .controls.custom-hud .joystick,
+.match .controls.custom-hud .selector {
+  position:absolute!important;
+  margin:0!important;
+  min-width:44px;
+  min-height:44px;
+  max-width:none;
+  transform:none!important;
+  pointer-events:auto;
+  touch-action:none;
+}
+.match .controls.custom-hud .act {
+  aspect-ratio:auto;
+  border-radius:11px;
+  padding:2px;
+  gap:2px;
+  font-size:11px;
+  line-height:1.05;
+}
+.match .controls.custom-hud .act span {
+  white-space:normal;
+  overflow-wrap:anywhere;
+  text-align:center;
+  line-height:1.05;
+  font-size:clamp(10px,2.8dvh,12px);
+}
+.match .controls.custom-hud .act svg {width:17px;height:17px;flex-shrink:0}
+.match .controls.custom-hud .selector {
+  display:flex;justify-content:center;align-items:center;gap:4px;
+  font-size:12px;line-height:1.1;padding:3px;
+}
+.match.hud-editor {height:100dvh;width:100%;overflow:hidden;position:relative;background:#342119}
+.hud-editor .world {pointer-events:none}
+.hud-editor .hud-toolbar {
+  position:absolute;top:var(--pf-inset-top, calc(4px + env(safe-area-inset-top,0px)));
+  left:var(--pf-inset-left, calc(8px + env(safe-area-inset-left,0px)));
+  right:var(--pf-inset-right, calc(8px + env(safe-area-inset-right,0px)));
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  z-index:10;padding:3px 5px;border:1px solid #ffc86a55;border-radius:8px;background:#1d1517eb;
+}
+.hud-toolbar h1 {font-size:clamp(17px,3.2dvw,26px);line-height:1.05;color:var(--gold);margin:0;min-width:0;text-align:left}
+.hud-toolbar-buttons {display:flex;gap:4px;flex-shrink:0}
+.hud-toolbar-buttons button {min-height:34px;min-width:54px;padding:4px 8px;font-size:13px;line-height:1;white-space:nowrap}
+.hud-editor-instructions {
+  position:absolute;top:calc(var(--pf-inset-top,4px) + 45px);
+  left:var(--pf-inset-left,8px);right:var(--pf-inset-right,8px);
+  background:#1c1116dc;border:1px solid #ffe5b055;border-radius:7px;
+  display:flex;align-items:center;justify-content:space-between;gap:5px;
+  padding:3px 6px;font-size:12px;line-height:1.12;z-index:9;
+}
+.hud-editor-instructions b {color:var(--gold)}
+.hud-editor-instructions button {display:flex;align-items:center;gap:4px;min-height:31px;padding:3px 6px;font-size:12px;white-space:normal;flex-shrink:0}
+.hud-editor-instructions button small {color:var(--gold)}
+.hud-editor-space {
+  z-index:8;outline:1px dashed #ffdc9490;outline-offset:-1px;
+  background-image:linear-gradient(#ffe8bd12 1px,transparent 1px),linear-gradient(90deg,#ffe8bd12 1px,transparent 1px);
+  background-size:28px 28px;
+}
+.hud-safe-label {position:absolute;left:4px;top:3px;font-size:10px;color:#ffe8bc88;pointer-events:none}
+.hud-edit-control {
+  position:absolute;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  gap:2px;margin:0;padding:2px;border-radius:11px;background:#20191dbd;border:1px solid #fff0cf9c;
+  color:#ffecd7;font-size:11px;line-height:1.05;text-align:center;white-space:normal;
+  min-width:44px;min-height:44px;pointer-events:auto;touch-action:none;user-select:none;
+  cursor:grab;z-index:1;
+}
+.hud-edit-control:active {cursor:grabbing}
+.hud-edit-control.is-selected {outline:2px solid #ffdc7b;outline-offset:1px;background:#5a4329df;box-shadow:0 0 12px #ffdc7ba0;z-index:3}
+.hud-edit-control.is-hidden {opacity:.47;border-style:dashed}
+.hud-edit-control.is-hidden.is-selected {opacity:.85}
+.hud-edit-control span {max-width:100%;overflow-wrap:anywhere}
+.hud-edit-action svg {width:16px;height:16px;flex-shrink:0}
+.hud-edit-control.hud-edit-joy {border-radius:50%;background:#15151c88}
+.hud-joy-knob {display:block;width:44%;height:44%;border:2px solid #f6e3bb9c;background:#8a77688c;border-radius:50%}
+.hud-edit-control.hud-edit-boost {font-size:12px;flex-direction:row;color:#ffd587}
+.hud-unavailable {position:absolute;inset:0;display:grid;place-items:center;padding:15px;background:#171016de;text-align:center;font-size:15px}
+@media (orientation:landscape) and (max-height:300px) {
+  .hud-toolbar h1 {font-size:18px}
+  .hud-toolbar-buttons button {min-height:31px;font-size:12px;min-width:48px;padding:3px 6px}
+  .hud-editor-instructions {top:calc(var(--pf-inset-top,4px) + 40px);font-size:11px}
+  .hud-editor-instructions button {min-height:28px;font-size:11px}
+}

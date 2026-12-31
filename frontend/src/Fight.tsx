@@ -19,6 +19,7 @@ import {
   useRef,
   useState,
   useEffect,
+  useMemo,
   MutableRefObject,
 } from "react";
 import {
@@ -38,6 +39,8 @@ import {
   ChevronsUp as Air,
 } from "lucide-react";
 import { Scene } from "./Scene";
+import { useHudSize } from "./HudEditor";
+import { resolveHud, hudRectStyle, HUD_ACTIONS } from "./hudLayout";
 import { tutorialSteps, TutorialProgress } from "./tutorial";
 import {
   capture,
@@ -121,6 +124,9 @@ export function Fight({
   tutorialRestart?: () => void;
 }) {
   const t = (a: string, b: string) => (o.te ? b : a);
+  const hudSpace = useRef<HTMLDivElement>(null);
+  const hudSize = useHudSize(hudSpace);
+  const hudRects = useMemo(() => o.touch && o.hudLayout ? resolveHud(o.hudLayout, hudSize) : null, [o.touch, o.hudLayout, hudSize]);
   const stick = useRef<HTMLSpanElement>(null!),
     [confirm, setConfirm] = useState(false);
   const replayBuffer = useRef<ReplayFrame[]>([]);
@@ -412,7 +418,8 @@ export function Fight({
   }
   const delta = draw ? 0 : won ? s.stake : -s.stake;
   return (
-    <main className="match" data-venue-id={s.arena}>
+    <main className={"match" + (tutorial ? " has-tutorial" : "")} data-venue-id={s.arena}>
+      <div className="hud-space" ref={hudSpace} aria-hidden="true" />
       <Scene
         snap={replay?.[clip]?.frames[replayIndex]?.snap || s}
         opts={o}
@@ -578,13 +585,14 @@ export function Fight({
           </div>
         ))}
       {active && (
-        <div className={"controls " + (o.touch ? "touch" : "keyboard")}>
+        <div className={"controls " + (o.touch ? "touch" : "keyboard") + (hudRects ? " custom-hud" : "")}>
           <div className="pad">
             <button
               className="selector"
               aria-label="Boost type"
+              data-hud-id="boost"
               onClick={cycle}
-              style={{ color: hues[mode] }}
+              style={{ color: hues[mode], ...hudRectStyle(hudRects?.boost) }}
             >
               {!o.touch && <kbd>{keyName(o.keys[11])}</kbd>}
               <RefreshCw size={14} /> {boostName(mode, o.te)}
@@ -592,6 +600,8 @@ export function Fight({
             {o.touch ? (
               <div
                 className="joystick"
+                data-hud-id="joystick"
+                style={hudRectStyle(hudRects?.joystick)}
                 onPointerDown={joystick}
                 onPointerMove={joystick}
                 onLostPointerCapture={() => {
@@ -642,8 +652,10 @@ export function Fight({
                   aria-label={actions[i]}
                   aria-disabled={unavailable}
                   data-input={i}
+                  data-hud-id={HUD_ACTIONS[i]}
                   style={
                     {
+                      ...hudRectStyle(hudRects?.[HUD_ACTIONS[i]]),
                       "--pct": fill * 360 + "deg",
                       "--tint":
                         i === 3
@@ -657,7 +669,7 @@ export function Fight({
                               : i === 0
                                 ? "#ff8752"
                                 : "#f7ead6",
-                    } as React.CSSProperties
+                    } as React.CSSProperties & { "--pct": string; "--tint": string }
                   }
                   onPointerDown={(e) => {
                     e.preventDefault();
