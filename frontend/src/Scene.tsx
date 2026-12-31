@@ -498,6 +498,7 @@ function Actor({
       r = snap?.f[1 - index],
       a = anchor.current;
     const over = snap?.state === "completed";
+    if (!over) ending.current = -1;
     if (over && ending.current < 0) ending.current = t;
     const finishAge = over ? t - ending.current : 0;
     const run = f?.move === "run",

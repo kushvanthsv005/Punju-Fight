@@ -36,6 +36,12 @@ import "@fontsource/noto-sans-telugu/telugu-600.css";
 import "./style.css";
 import "./arena.css";
 import "./festival.css";
+import "./competition.css";
+import "./startup.css";
+import "./spectator.css";
+import { Spectator, WatchEntry } from "./Spectator";
+import { LoadingScreen, LandscapePrompt } from "./Startup";
+import { Tournament, TournamentEntry, TournamentPanel } from "./Tournament";
 import { ArenaPicker, Offers, Rewards } from "./Festival";
 import { stages } from "./landscape";
 import { warm } from "./Scene";
@@ -115,7 +121,7 @@ function getOptions(): Options {
       );
     }
     const visibleActions = defaults.visibleActions.map(
-      (_, i) => old.visibleActions?.[i] !== false
+      (_, i) => old.visibleActions?.[i] !== false,
     );
     if (!visibleActions.some(Boolean)) visibleActions[0] = true;
     return { ...defaults, ...old, keys, visibleActions };
@@ -153,6 +159,10 @@ function App() {
     [level, difficulty] = useState(1),
     [solo, play] = useState(false),
     [rerun, again] = useState(0);
+  const [watchCode, setWatchCode] = useState("");
+  const [tournament, setTournament] = useState<Tournament | null>(null);
+  const [tournamentCode, setTournamentCode] = useState("");
+  const [rankedOnly, setRankedOnly] = useState(true);
   const [arena, chooseArena] = useState(0);
   const [trainingBird, chooseTraining] = useState("r0");
   const ctrl = useRef(neutral()),
@@ -178,6 +188,10 @@ function App() {
   };
   const apply = (p: Account) => {
     setUser(p);
+    if (p.tournament) {
+      setTournamentCode(p.tournament);
+      go(4);
+    }
     if (p.room) {
       room(p.room);
       go(4);
@@ -199,11 +213,37 @@ function App() {
     }
   };
   useEffect(() => {
-    if (!standalone)
-      request("me")
-        .then(apply)
-        .catch(() => { })
-        .finally(() => start(false));
+    if (standalone) return;
+    const controller = new AbortController();
+    let alive = true;
+    const openedAt = performance.now();
+    let revealTimer = 0;
+    const timeout = window.setTimeout(() => controller.abort(), 12000);
+    fetch("/api/me", { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const profile: Account = await response.json();
+        if (alive) apply(profile);
+      })
+      .catch(() => { })
+      .finally(() => {
+        clearTimeout(timeout);
+        if (!alive) return;
+        const remaining = 2000 - (performance.now() - openedAt);
+        if (remaining > 0) {
+          revealTimer = window.setTimeout(() => {
+            if (alive) start(false);
+          }, remaining);
+        } else {
+          start(false);
+        }
+      });
+    return () => {
+      alive = false;
+      clearTimeout(timeout);
+      clearTimeout(revealTimer);
+      controller.abort();
+    };
   }, []);
   useEffect(() => {
     try {
@@ -218,11 +258,20 @@ function App() {
     return () => clearTimeout(id);
   }, [message]);
   useEffect(() => {
-    if (screen === 5)
-      request("leaders")
-        .then(rank)
-        .catch((e) => notify(e.message));
-  }, [screen]);
+    if (screen !== 5) return;
+    let alive = true;
+    rank([]);
+    request(rankedOnly ? "ranked-leaders" : "leaders")
+      .then((data) => {
+        if (alive) rank(data);
+      })
+      .catch((e) => {
+        if (alive) notify(e.message);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [screen, rankedOnly]);
   useEffect(() => {
     if (binding < 0) return;
     function key(e: KeyboardEvent) {
@@ -244,6 +293,46 @@ function App() {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [binding]);
+  const applyTournament = (data: Tournament) => {
+    setTournament(data);
+    setTournamentCode(data.code);
+    go(4);
+  };
+  useEffect(() => {
+    if (!tournamentCode || !user) return;
+    let alive = true;
+    let failures = 0;
+    const poll = async () => {
+      try {
+        const data: Tournament = await request("tournaments/" + tournamentCode);
+        if (!alive) return;
+        failures = 0;
+        setTournament(data);
+      } catch (e) {
+        if (alive && ++failures === 3) {
+          notify((e as Error).message);
+          setTournament(null);
+          setTournamentCode("");
+        }
+      }
+    };
+    void poll();
+    const id = window.setInterval(poll, 2000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [tournamentCode, user?.name]);
+  const closeTournament = () => {
+    if (!tournament) return;
+    void attempt(async () => {
+      if (tournament.state === "waiting")
+        await request("tournament-leave", { code: tournament.code });
+      setTournament(null);
+      setTournamentCode("");
+      void refresh();
+    });
+  };
   const send = (type: string, value?: number | boolean) => {
     const s = current.current,
       ws = socket.current;
@@ -258,6 +347,10 @@ function App() {
     connect("");
     go(4);
     void refresh();
+    if (tournamentCode)
+      request("tournaments/" + tournamentCode)
+        .then(setTournament)
+        .catch(() => { });
   }
   useEffect(() => {
     if (!code) return;
@@ -543,33 +636,36 @@ function App() {
   }
 
   function controlSelection() {
-  const count = o.visibleActions.filter(Boolean).length;
-  return (
-    <details className="tune">
-      <summary>
-        {t("Customize battle controls", "కంట్రోల్స్ ఎంచుకోండి")} ({count}/11)
-      </summary>
-      {actions.slice(0, 11).map((action, i) => (
-        <label key={action} className="toggle">
-          {o.te ? teActions[i] : action}
-          <input
-            type="checkbox"
-            checked={o.visibleActions[i]}
-            disabled={count === 1 && o.visibleActions[i]}
-            onChange={(e) => {
-              const visibleActions = [...o.visibleActions];
-              visibleActions[i] = e.target.checked;
-              set({ visibleActions });
-            }}
-          />
-        </label>
-      ))}
-      <button type="button" onClick={() =>
-        set({ visibleActions: [...defaults.visibleActions] })
-      }>{t("Show all controls", "అన్నీ చూపించు")}</button>
-    </details>
-  );
-}
+    const count = o.visibleActions.filter(Boolean).length;
+    return (
+      <details className="tune">
+        <summary>
+          {t("Customize battle controls", "కంట్రోల్స్ ఎంచుకోండి")} ({count}/11)
+        </summary>
+        {actions.slice(0, 11).map((action, i) => (
+          <label key={action} className="toggle">
+            {o.te ? teActions[i] : action}
+            <input
+              type="checkbox"
+              checked={o.visibleActions[i]}
+              disabled={count === 1 && o.visibleActions[i]}
+              onChange={(e) => {
+                const visibleActions = [...o.visibleActions];
+                visibleActions[i] = e.target.checked;
+                set({ visibleActions });
+              }}
+            />
+          </label>
+        ))}
+        <button
+          type="button"
+          onClick={() => set({ visibleActions: [...defaults.visibleActions] })}
+        >
+          {t("Show all controls", "అన్నీ చూపించు")}
+        </button>
+      </details>
+    );
+  }
 
   function tuning(offline = false) {
     return (
@@ -1023,7 +1119,31 @@ function App() {
           <button className="primary" onClick={() => navigate(1)}>
             {screenName(1)}
           </button>
+          <WatchEntry te={o.te} watch={setWatchCode} />
         </section>
+      );
+    if (!code && tournamentCode)
+      return tournament ? (
+        <TournamentPanel
+          data={tournament}
+          te={o.te}
+          busy={busy}
+          start={() =>
+            void attempt(async () =>
+              applyTournament(
+                await request("tournament-start", { code: tournament.code }),
+              ),
+            )
+          }
+          leave={closeTournament}
+          enter={(c) => room(c)}
+          watch={setWatchCode}
+          notify={notify}
+        />
+      ) : (
+        <div className="sheet">
+          {t("Loading tournament…", "టోర్నమెంట్ లోడ్ అవుతోంది…")}
+        </div>
       );
     if (!code)
       return (
@@ -1047,6 +1167,26 @@ function App() {
             {t("Create room", "గది సృష్టించు")}
             <ArrowRight />
           </button>
+          <div className="competition-card">
+            <h3>
+              <Medal /> {t("Ranked match", "ర్యాంక్ మ్యాచ్")}
+            </h3>
+            <p>
+              {u.tier || "Bronze"} · {u.rating ?? 1000} RP ·{" "}
+              {t("No coin stake", "ఉచితం")}
+            </p>
+            <button
+              className="primary wide"
+              disabled={busy}
+              onClick={() =>
+                void attempt(async () =>
+                  room((await request("ranked-rooms", {})).code),
+                )
+              }
+            >
+              {t("Create ranked room", "ర్యాంక్ గది సృష్టించు")}
+            </button>
+          </div>
           <p>{t("Or enter a friend’s code", "లేదా స్నేహితుడి కోడ్ ఇవ్వండి")}</p>
           <form
             className="row"
@@ -1070,6 +1210,21 @@ function App() {
             />
             <button disabled={busy}>{t("Join", "చేరు")}</button>
           </form>
+          <WatchEntry te={o.te} watch={setWatchCode} />
+          <TournamentEntry
+            te={o.te}
+            busy={busy}
+            create={() =>
+              void attempt(async () =>
+                applyTournament(await request("tournaments", {})),
+              )
+            }
+            join={(c) =>
+              void attempt(async () =>
+                applyTournament(await request("tournament-join", { code: c })),
+              )
+            }
+          />
         </section>
       );
     if (!snap) return <div className="sheet">{link || "Connecting…"}</div>;
@@ -1086,7 +1241,13 @@ function App() {
     return (
       <section className="sheet room">
         <div className="row">
-          <small>{t("Private room", "ప్రైవేటు గది")}</small>
+          <small>
+            {snap.mode === "ranked"
+              ? t("Ranked • no stake", "ర్యాంక్ • ఉచితం")
+              : snap.mode === "tournament"
+                ? t("Tournament round", "టోర్నమెంట్ రౌండ్")
+                : t("Private room", "ప్రైవేటు గది")}
+          </small>
           <button
             className="code"
             onClick={async () => {
@@ -1142,15 +1303,21 @@ function App() {
           <button onClick={() => navigate(3)}>
             {t("Change loadout", "సామగ్రి మార్చు")}
           </button>
-          <small>{t("Virtual stake each", "ఒక్కొక్కరి నాణేలు")}</small>
+          <small>
+            {snap.mode === "friendly" || !snap.mode
+              ? t("Virtual stake each", "ఒక్కొక్కరి నాణేలు")
+              : t("Free competition", "ఉచిత పోటీ")}
+          </small>
         </div>
-        <Offers
-          key={"offers-" + snap.id}
-          s={snap}
-          me={me}
-          te={o.te}
-          send={send}
-        />
+        {(!snap.mode || snap.mode === "friendly") && (
+          <Offers
+            key={"offers-" + snap.id}
+            s={snap}
+            me={me}
+            te={o.te}
+            send={send}
+          />
+        )}
         <p>
           {!other
             ? t("Waiting for a friend", "వేచి ఉండండి")
@@ -1166,8 +1333,12 @@ function App() {
                   : (p.balance ?? 0) < p.stake
                     ? t("Insufficient coins", "నాణేలు తక్కువ")
                     : t(
-                      "Both ready locks the coins. Leaving during play forfeits the round.",
-                      "ఇద్దరూ సిద్ధమైతే నాణేలు లాక్ అవుతాయి. ఆటలో వదిలేస్తే ఓటమి.",
+                      snap.mode && snap.mode !== "friendly"
+                        ? "Both players must be ready. Leaving during play forfeits the round."
+                        : "Both ready locks the coins. Leaving during play forfeits the round.",
+                      snap.mode && snap.mode !== "friendly"
+                        ? "ఇద్దరూ సిద్ధం కావాలి. ఆటలో వదిలేస్తే ఓటమి."
+                        : "ఇద్దరూ సిద్ధమైతే నాణేలు లాక్ అవుతాయి. ఆటలో వదిలేస్తే ఓటమి.",
                     )}
         </p>
         <div className="row">
@@ -1200,11 +1371,39 @@ function App() {
         </div>
         {screen === 5 && (
           <>
+            <div className="row competition-tabs">
+              <button
+                className={rankedOnly ? "primary" : ""}
+                onClick={() => setRankedOnly(true)}
+              >
+                {t("Ranked", "ర్యాంక్")}
+              </button>
+              <button
+                className={!rankedOnly ? "primary" : ""}
+                onClick={() => setRankedOnly(false)}
+              >
+                {t("All matches", "అన్ని ఆటలు")}
+              </button>
+            </div>
+            {rankedOnly && (
+              <p>
+                {u.tier || "Bronze"} · {u.rating ?? 1000} RP · Bronze &lt;1100 /
+                Silver 1100 / Gold 1300 / Diamond 1500
+              </p>
+            )}
+            {leaders.length === 0 && (
+              <p>{t("No leaderboard entries yet.", "ఇంకా ర్యాంకులు లేవు.")}</p>
+            )}
             {leaders.map((a) => (
               <div className="leader" key={a.name}>
                 <Medal />
                 <b>#{a.rank}</b>
                 <span>{a.name}</span>
+                {rankedOnly && (
+                  <strong className="gold">
+                    {a.tier} · {a.rating} RP
+                  </strong>
+                )}
                 {a.wins} W &nbsp; {a.losses} L &nbsp; {a.draws} D
               </div>
             ))}
@@ -1212,6 +1411,14 @@ function App() {
         )}
         {screen === 6 && (
           <>
+            <p>
+              <Medal size={18} /> {u.tier || "Bronze"} · {u.rating ?? 1000} RP ·{" "}
+              {u.ranked_games ?? 0} {t("ranked games", "ర్యాంక్ ఆటలు")}
+            </p>
+            <p>
+              <Trophy size={18} /> {u.tournament_wins ?? 0}{" "}
+              {t("tournament trophies", "టోర్నమెంట్ ట్రోఫీలు")}
+            </p>
             <h3>
               {u.name} • #{u.rank}{" "}
               {u.daily?.badge && (
@@ -1285,6 +1492,8 @@ function App() {
               onClick={() =>
                 attempt(async () => {
                   await request("logout", {});
+                  setTournament(null);
+                  setTournamentCode("");
                   setUser(null);
                   sign(false);
                   go(0);
@@ -1443,7 +1652,17 @@ function App() {
       onKeyDown={unlock}
     >
       {starting ? (
-        <div className="center">{brand}</div>
+        <LoadingScreen te={o.te} />
+      ) : watchCode && user && !code ? (
+        <Spectator
+          key={watchCode}
+          code={watchCode}
+          opts={o}
+          exit={() => {
+            setWatchCode("");
+            go(4);
+          }}
+        />
       ) : active && snap ? (
         <Fight
           key={snap.id}
@@ -1460,7 +1679,7 @@ function App() {
             if (solo) {
               setSnap(null);
               again(rerun + 1);
-            } else send("rematch");
+            } else if (snap.mode !== "tournament") send("rematch");
           }}
         />
       ) : !user && screen !== 9 ? (
@@ -1516,6 +1735,7 @@ function App() {
           )}
         </>
       )}
+      <LandscapePrompt enabled={!starting && !active && !watchCode} te={o.te} />
       {link && code && <div className="notice">{link}</div>}
       {message && (
         <div role="alert" className="toast" onClick={() => notify("")}>

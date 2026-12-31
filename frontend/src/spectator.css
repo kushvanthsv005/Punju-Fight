@@ -1,0 +1,163 @@
+.watch-view .watch-header {
+  position: absolute;
+  inset: max(8px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right)) auto
+    max(10px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  z-index: 12;
+}
+.watch-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #140e16e8;
+  color: #ffce76;
+  border: 1px solid #ffce7666;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.watch-view .watch-score {
+  position: absolute;
+  top: max(62px, calc(env(safe-area-inset-top) + 54px));
+  left: 4%;
+  right: 4%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  z-index: 9;
+}
+.watch-fighter {
+  width: min(38%, 310px);
+  padding: 8px 10px;
+  background: #140e16d9;
+  border: 1px solid #e6c79b60;
+  border-radius: 10px;
+  min-width: 0;
+}
+.watch-fighter b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.watch-health {
+  height: 10px;
+  margin: 5px 0 2px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #49232a;
+}
+.watch-health i {
+  display: block;
+  height: 100%;
+  background: #2ee5dc;
+}
+.watch-fighter.right .watch-health i {
+  background: #ff784d;
+}
+.watch-fighter.right {
+  text-align: right;
+}
+.watch-fighter.right small {
+  justify-content: flex-end;
+}
+.watch-view .watch-clock {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff3db;
+  background: #140e16e8;
+  padding: 5px 13px;
+  border-radius: 11px;
+  font-size: 28px;
+}
+.watch-view .watch-waiting {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(420px, 86vw);
+  text-align: center;
+}
+.watch-waiting > svg {
+  color: #ffbf64;
+}
+.watch-view .watch-result {
+  position: absolute;
+  left: 50%;
+  bottom: max(40px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: #1b1119e8;
+  padding: 16px 28px;
+  border: 1px solid #eeb960;
+  border-radius: 15px;
+  text-align: center;
+}
+.watch-result h2 {
+  margin: 6px 0 0;
+  color: #ffcd73;
+}
+.watch-result small {
+  justify-content: center;
+}
+.watch-view .watch-notice,
+.watch-view .watch-connection {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #20161bef;
+  border: 1px solid #ffbd6377;
+  border-radius: 11px;
+  text-align: center;
+  padding: 10px 14px;
+  max-width: 85vw;
+}
+.watch-view .watch-notice {
+  top: 36%;
+}
+.watch-view .watch-connection {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  z-index: 15;
+}
+.match .slow-finish-frame {
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 5vh #080608bb,
+    inset 0 -5vh #080608bb;
+  pointer-events: none;
+  z-index: 5;
+}
+.match .slow-finish-banner {
+  border-color: #ffc75e;
+  background: #20131bea;
+  z-index: 16;
+}
+@media (max-height: 430px) {
+  .watch-view .watch-score {
+    top: max(54px, calc(env(safe-area-inset-top) + 44px));
+  }
+  .watch-view .watch-header button {
+    min-height: 35px;
+    padding: 6px 10px;
+  }
+  .watch-fighter {
+    padding: 5px 8px;
+  }
+  .watch-view .watch-result {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    padding: 8px 18px;
+  }
+}

@@ -14,11 +14,22 @@ export type Kit = {
 export type Leader = {
   name: string;
   rank: number;
+  rating?: number;
+  tier?: string;
+  ranked_games?: number;
   wins: number;
   losses: number;
   draws: number;
 };
 export type Account = Leader & {
+  rating?: number;
+  tier?: string;
+  ranked_games?: number;
+  ranked_wins?: number;
+  ranked_losses?: number;
+  ranked_draws?: number;
+  tournament_wins?: number;
+  tournament?: string | null;
   daily: {
     day: number;
     available: boolean;
@@ -40,6 +51,7 @@ export type Account = Leader & {
     created: number;
     rival: string;
     arena: number;
+    mode?: string;
     pool: number;
     delta: number;
   }>;
@@ -52,6 +64,8 @@ export type Person = {
   online: boolean;
   lag: number;
   balance?: number;
+  rating?: number;
+  ratingDelta?: number;
   badge?: boolean;
   loaded?: boolean;
   again: boolean;
@@ -96,6 +110,8 @@ export type Fighter = {
   dz: number;
 };
 export type Snapshot = {
+  mode?: "friendly" | "ranked" | "tournament";
+  tournament?: string | null;
   id: string;
   code: string;
   state: string;
@@ -175,10 +191,10 @@ export async function request(path: string, body?: object) {
     "/api/" + path,
     body
       ? {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-Game": "punju" },
-        body: JSON.stringify(body),
-      }
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Game": "punju" },
+          body: JSON.stringify(body),
+        }
       : {},
   );
   if (!res.ok) {
@@ -235,8 +251,13 @@ export function unlock() {
     clipBuffers.clear();
   }
   const context = audio;
-  if (context.state === "suspended" || (context.state as string) === "interrupted") {
-    void context.resume().catch((err: unknown) => console.warn("Game audio unlock:", err));
+  if (
+    context.state === "suspended" ||
+    (context.state as string) === "interrupted"
+  ) {
+    void context
+      .resume()
+      .catch((err: unknown) => console.warn("Game audio unlock:", err));
   }
   for (const name of Object.keys(clipPaths) as Clip[]) {
     void loadClip(name, context).catch((err: unknown) =>
@@ -258,7 +279,9 @@ function stopClip(name: Clip) {
   const current = playing.get(name);
   if (!current) return;
   playing.delete(name);
-  try { current.source.stop(); } catch { }
+  try {
+    current.source.stop();
+  } catch {}
   current.source.disconnect();
   current.gain.disconnect();
 }
@@ -271,31 +294,33 @@ function playClip(name: Clip, o: Options, rate = 1) {
   stopClip(name);
   const version = generation[name];
   pending.add(name);
-  void loadClip(name, context).then((buffer) => {
-    if (version !== generation[name]) return;
-    pending.delete(name);
-    if (context.state !== "running" || mediaLevel <= 0) {
-      console.warn("Game audio not running:", name, context.state);
-      return;
-    }
-    const source = context.createBufferSource();
-    const gain = context.createGain();
-    source.buffer = buffer;
-    source.playbackRate.value = rate;
-    gain.gain.value = mediaLevel * clipGain[name];
-    source.connect(gain).connect(context.destination);
-    const playback = { source, gain };
-    playing.set(name, playback);
-    source.onended = () => {
-      if (playing.get(name) === playback) playing.delete(name);
-      source.disconnect();
-      gain.disconnect();
-    };
-    source.start();
-  }).catch((err: unknown) => {
-    if (version === generation[name]) pending.delete(name);
-    console.warn("Game audio playback:", name, err);
-  });
+  void loadClip(name, context)
+    .then((buffer) => {
+      if (version !== generation[name]) return;
+      pending.delete(name);
+      if (context.state !== "running" || mediaLevel <= 0) {
+        console.warn("Game audio not running:", name, context.state);
+        return;
+      }
+      const source = context.createBufferSource();
+      const gain = context.createGain();
+      source.buffer = buffer;
+      source.playbackRate.value = rate;
+      gain.gain.value = mediaLevel * clipGain[name];
+      source.connect(gain).connect(context.destination);
+      const playback = { source, gain };
+      playing.set(name, playback);
+      source.onended = () => {
+        if (playing.get(name) === playback) playing.delete(name);
+        source.disconnect();
+        gain.disconnect();
+      };
+      source.start();
+    })
+    .catch((err: unknown) => {
+      if (version === generation[name]) pending.delete(name);
+      console.warn("Game audio playback:", name, err);
+    });
 }
 
 export function playBattleVoice(o: Options) {

@@ -39,6 +39,14 @@ import {
 } from "lucide-react";
 import { Scene } from "./Scene";
 import {
+  capture,
+  highlights,
+  slowFinish,
+  finishDelay,
+  ReplayFrame,
+  Highlight,
+} from "./replay";
+import {
   Control,
   Options,
   Snapshot,
@@ -108,6 +116,61 @@ export function Fight({
   const t = (a: string, b: string) => (o.te ? b : a);
   const stick = useRef<HTMLSpanElement>(null!),
     [confirm, setConfirm] = useState(false);
+  const replayBuffer = useRef<ReplayFrame[]>([]);
+  const [replay, setReplay] = useState<Highlight[] | null>(null);
+  const [clip, setClip] = useState(0);
+  const [replayIndex, setReplayIndex] = useState(0);
+  const finishSeen = useRef<string | null>(null);
+  const finishPending = useRef(false);
+  const [finishMode, setFinishMode] = useState(false);
+  const stopReplay = () => {
+    finishPending.current = false;
+    setFinishMode(false);
+    setReplay(null);
+  };
+  useLayoutEffect(() => {
+    capture(replayBuffer.current, s);
+    if (!s.result || finishSeen.current === s.id) return;
+    finishSeen.current = s.id;
+    const finish = slowFinish(
+      replayBuffer.current,
+      o.reduce || matchMedia("(prefers-reduced-motion: reduce)").matches,
+    );
+    if (finish) {
+      finishPending.current = true;
+      setFinishMode(true);
+      setClip(0);
+      setReplayIndex(0);
+      setReplay([finish]);
+    }
+  }, [s, o.reduce]);
+  useEffect(() => {
+    if (!replay) return;
+    const h = replay[clip];
+    if (!h) {
+      stopReplay();
+      return;
+    }
+    const timer = window.setTimeout(
+      () => {
+        if (replayIndex + 1 < h.frames.length) setReplayIndex(replayIndex + 1);
+        else if (clip + 1 < replay.length) {
+          setClip(clip + 1);
+          setReplayIndex(0);
+        } else stopReplay();
+      },
+      finishMode ? finishDelay(h.frames, replayIndex) : 125,
+    );
+    return () => clearTimeout(timer);
+  }, [replay, clip, replayIndex, finishMode]);
+  const beginReplay = () => {
+    const clips = highlights(replayBuffer.current);
+    if (clips.length) {
+      setClip(0);
+      setReplayIndex(0);
+      setReplay(clips);
+    }
+  };
   const f = s.f[me],
     r = s.result,
     won = r?.winner === me,
@@ -138,18 +201,18 @@ export function Fight({
     if (remaining(p, i))
       message(
         (o.te ? teActions[i] : actions[i]) +
-        " · " +
-        (remaining(p, i) / 30).toFixed(1) +
-        "s",
+          " · " +
+          (remaining(p, i) / 30).toFixed(1) +
+          "s",
       );
     else if (price[i] > p.meter)
       message(
         t("Build power", "శక్తి సేకరించండి") +
-        " · " +
-        p.meter +
-        "/" +
-        price[i] +
-        "%",
+          " · " +
+          p.meter +
+          "/" +
+          price[i] +
+          "%",
       );
     else if (costs(p)[i] > p.sp)
       message(t("Need stamina", "శక్తి కావాలి") + " · " + costs(p)[i] + " SP");
@@ -159,9 +222,9 @@ export function Fight({
     )
       message(
         t("Recovering", "కోలుకుంటోంది") +
-        " · " +
-        ((duration(p) - p.age) / 30).toFixed(1) +
-        "s",
+          " · " +
+          ((duration(p) - p.age) / 30).toFixed(1) +
+          "s",
       );
     else {
       ctrl.current.tap = (ctrl.current.tap || 0) | (1 << i);
@@ -183,8 +246,17 @@ export function Fight({
             s.state === "active" &&
             !s.pause &&
             !s.result &&
-            ["strike", "leftHit", "rightHit", "aerial",
-              "first", "second", "third", "signature", "clash"].includes(e.kind)
+            [
+              "strike",
+              "leftHit",
+              "rightHit",
+              "aerial",
+              "first",
+              "second",
+              "third",
+              "signature",
+              "clash",
+            ].includes(e.kind)
           ) {
             playBattleVoice(o);
           }
@@ -219,19 +291,19 @@ export function Fight({
   const spec = signature(f.bird);
   const callout = recent
     ? {
-      color: recent.kind === "special" ? spec.accent : "#ffdb80",
-      text: (
-        {
-          special: t(spec.name, spec.te),
-          ultimate: t("Ultimate", "అల్టిమేట్"),
-          boost: boostName(boosts.indexOf(f.boost), o.te),
-          miss: t("Miss", "తప్పింది"),
-          guard: t("Blocked", "రక్షణ"),
-          clash: t("Aerial clash", "గాలిలో పోరు"),
-          finish: t("Ultimate hit", "అల్టిమేట్ దెబ్బ"),
-        } as Record<string, string>
-      )[recent.kind],
-    }
+        color: recent.kind === "special" ? spec.accent : "#ffdb80",
+        text: (
+          {
+            special: t(spec.name, spec.te),
+            ultimate: t("Ultimate", "అల్టిమేట్"),
+            boost: boostName(boosts.indexOf(f.boost), o.te),
+            miss: t("Miss", "తప్పింది"),
+            guard: t("Blocked", "రక్షణ"),
+            clash: t("Aerial clash", "గాలిలో పోరు"),
+            finish: t("Ultimate hit", "అల్టిమేట్ దెబ్బ"),
+          } as Record<string, string>
+        )[recent.kind],
+      }
     : null;
   const audible = !s.pause && !r;
   useEffect(() => {
@@ -245,12 +317,12 @@ export function Fight({
   const victoryRound = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!r || r.winner === null) return;
+    if (!r || r.winner === null || finishPending.current) return;
     if (victoryRound.current === s.id) return;
 
     victoryRound.current = s.id;
     fx(o, r.winner === me ? "victory" : "cheer");
-  }, [r?.winner, me, s.id, o]);
+  }, [r?.winner, me, s.id, o, replay]);
   useLayoutEffect(() => {
     const down = new Set<string>();
     function release() {
@@ -333,7 +405,37 @@ export function Fight({
   const delta = draw ? 0 : won ? s.stake : -s.stake;
   return (
     <main className="match" data-venue-id={s.arena}>
-      <Scene snap={s} opts={o} me={me} />
+      <Scene
+        snap={replay?.[clip]?.frames[replayIndex]?.snap || s}
+        opts={o}
+        me={me}
+      />
+      {replay && (
+        <div
+          className={
+            finishMode ? "replay-banner slow-finish-banner" : "replay-banner"
+          }
+          role="status"
+        >
+          <b>
+            {finishMode
+              ? t("SLOW-MOTION FINISH · ½ SPEED", "స్లో మోషన్ ఫినిష్")
+              : "REPLAY · " + replay[clip]?.label}
+          </b>
+          <button onClick={stopReplay}>
+            {finishMode
+              ? t("Skip finish", "దాటవేయి")
+              : t("Skip replay", "రిప్లే ఆపు")}
+          </button>
+          <progress
+            max={Math.max(1, replay[clip]?.frames.length - 1)}
+            value={replayIndex}
+          />
+        </div>
+      )}
+      {replay && finishMode && (
+        <div className="slow-finish-frame" aria-hidden="true" />
+      )}
       {!r && (
         <>
           <div className="hud">
@@ -477,7 +579,12 @@ export function Fight({
               <small>WASD &nbsp; / &nbsp; ← ↑ ↓ →</small>
             )}
           </div>
-          <div className={"actions" + (o.visibleActions.some(v => !v) ? " custom-layout" : "")}>
+          <div
+            className={
+              "actions" +
+              (o.visibleActions.some((v) => !v) ? " custom-layout" : "")
+            }
+          >
             {icons.map((Icon, i) => {
               if (!o.visibleActions[i]) return null;
               const time = remaining(f, i),
@@ -581,7 +688,7 @@ export function Fight({
           </div>
         </div>
       )}
-      {r && (
+      {r && !replay && (
         <>
           {!draw && !o.reduce && (
             <div className="confetti">
@@ -613,7 +720,7 @@ export function Fight({
             </strong>
           </div>
           <div className="results">
-            {s.code && (
+            {s.code && (!s.mode || s.mode === "friendly") && (
               <div className="totals">
                 <strong>
                   {t("Pool", "మొత్తం")} {coins(s.stake * 2)}
@@ -633,21 +740,38 @@ export function Fight({
               ))}
             </div>
             <b className="gold">
-              {s.code
-                ? (delta > 0 ? "+" : "") + coins(delta) + t(" coins", " నాణేలు")
-                : t("Practice • Unranked", "సాధన")}
+              {s.mode === "ranked"
+                ? `Ranked · ${(s.people[me].ratingDelta ?? 0) >= 0 ? "+" : ""}${s.people[me].ratingDelta ?? 0} RP · ${s.people[me].rating ?? 1000} RP`
+                : s.mode === "tournament"
+                  ? t("Tournament • View bracket", "టోర్నమెంట్")
+                  : s.code
+                    ? (delta > 0 ? "+" : "") +
+                      coins(delta) +
+                      t(" coins", " నాణేలు")
+                    : t("Practice • Unranked", "సాధన")}
             </b>
             <div className="row">
-              <button onClick={leave}>{t("Return to lobby", "వెనక్కి")}</button>
-              <button
-                className="primary"
-                disabled={s.people[me].again}
-                onClick={rematch}
-              >
-                {s.people[me].again
-                  ? t("Waiting…", "వేచి ఉండండి")
-                  : t("Rematch", "మళ్లీ ఆడు")}
+              <button onClick={leave}>
+                {s.mode === "tournament"
+                  ? t("View bracket", "బ్రాకెట్ చూడండి")
+                  : t("Return to lobby", "వెనక్కి")}
               </button>
+              {replayBuffer.current.length > 1 && (
+                <button onClick={beginReplay}>
+                  {t("Replay highlights", "ముఖ్య ఘట్టాలు")}
+                </button>
+              )}
+              {s.mode !== "tournament" && (
+                <button
+                  className="primary"
+                  disabled={s.people[me].again}
+                  onClick={rematch}
+                >
+                  {s.people[me].again
+                    ? t("Waiting…", "వేచి ఉండండి")
+                    : t("Rematch", "మళ్లీ ఆడు")}
+                </button>
+              )}
             </div>
           </div>
         </>

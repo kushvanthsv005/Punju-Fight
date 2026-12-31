@@ -1,0 +1,206 @@
+.pf-startup {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  text-align: center;
+  overflow: auto;
+  padding: max(18px, env(safe-area-inset-top))
+    max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom))
+    max(18px, env(safe-area-inset-left));
+  background: radial-gradient(
+    ellipse at 50% 37%,
+    #562c13 0%,
+    #241315 42%,
+    #100d0f 78%
+  );
+  color: #fff1cf;
+}
+.pf-startup-emblem {
+  display: grid;
+  place-items: center;
+  width: clamp(68px, 16vmin, 116px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #d88e38;
+  box-shadow:
+    0 0 26px #f6a52f60,
+    inset 0 0 20px #f6a52f30;
+  animation: pf-emblem-glow 1.6s ease-in-out infinite alternate;
+}
+.pf-startup-emblem img {
+  width: 65%;
+  display: block;
+}
+.pf-startup-kicker {
+  margin: 9px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #ffc66a;
+}
+.pf-startup h1 {
+  margin: 0;
+  font-family: "Barlow Condensed", Impact, sans-serif;
+  font-weight: 800;
+  font-size: clamp(40px, 10vmin, 76px);
+  line-height: 1;
+  letter-spacing: 0.035em;
+}
+.pf-startup h1 span {
+  color: #ffac32;
+}
+.pf-startup-title-te {
+  margin: 0;
+  color: #ffd490;
+  font-size: clamp(14px, 3.3vmin, 20px);
+}
+.pf-startup-track {
+  width: min(240px, 65vw);
+  height: 5px;
+  margin-top: 7px;
+  background: #5f3427;
+  overflow: hidden;
+  border-radius: 999px;
+}
+.pf-startup-track i {
+  display: block;
+  width: 38%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ee8c2f, #ffe4a0);
+  animation: pf-loading-travel 1.3s ease-in-out infinite;
+}
+.pf-startup-caption {
+  margin: 0;
+  color: #e8bd8a;
+  font-size: 13px;
+}
+@keyframes pf-emblem-glow {
+  from {
+    transform: scale(0.98);
+    box-shadow:
+      0 0 18px #f6a52f40,
+      inset 0 0 16px #f6a52f20;
+  }
+  to {
+    transform: scale(1.025);
+    box-shadow:
+      0 0 34px #f6a52f75,
+      inset 0 0 24px #f6a52f40;
+  }
+}
+@keyframes pf-loading-travel {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(365%);
+  }
+}
+.pf-landscape {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(90vw, 375px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  padding: 25px 22px 19px;
+  border: 1px solid #dba04e;
+  border-radius: 22px;
+  color: #fff1d5;
+  background: radial-gradient(ellipse at top, #4c2a20, #211518 60%);
+  text-align: center;
+  box-shadow:
+    0 24px 80px #0009,
+    0 0 35px #ec9c2426;
+}
+.pf-landscape::backdrop {
+  background: #100b0eee;
+}
+.pf-landscape h2 {
+  margin: 8px 0;
+  font-size: clamp(24px, 7vw, 33px);
+}
+.pf-landscape p:not(.pf-startup-kicker) {
+  margin: 8px 0 16px;
+  color: #e6cbb0;
+  line-height: 1.4;
+}
+.pf-landscape .primary {
+  width: 100%;
+  margin: 5px 0;
+}
+.pf-landscape .pf-portrait-continue {
+  border: 0;
+  background: transparent;
+  color: #dfc6ac;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-top: 9px;
+  width: 100%;
+}
+.pf-rotate-illustration {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  height: 92px;
+  color: #ffbd57;
+}
+.pf-rotate-illustration > svg:first-child {
+  transform: rotate(90deg);
+  animation: pf-phone-turn 2.4s ease-in-out infinite alternate;
+}
+@keyframes pf-phone-turn {
+  0%,
+  15% {
+    transform: rotate(0);
+  }
+  70%,
+  100% {
+    transform: rotate(90deg);
+  }
+}
+.pf-landscape .pf-rotate-notice {
+  font-size: 13px;
+  color: #ffd598 !important;
+}
+@media (max-height: 370px) {
+  .pf-startup {
+    gap: 5px;
+  }
+  .pf-startup-emblem {
+    width: 57px;
+  }
+  .pf-startup-kicker {
+    margin-top: 3px;
+  }
+  .pf-startup-track {
+    margin-top: 3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-startup-emblem,
+  .pf-startup-track i,
+  .pf-rotate-illustration > svg:first-child {
+    animation: none;
+  }
+  .pf-startup-track i {
+    width: 100%;
+    opacity: 0.7;
+  }
+}
+.reduce .pf-startup-emblem,
+.reduce .pf-startup-track i,
+.reduce .pf-rotate-illustration > svg:first-child {
+  animation: none;
+}
+.reduce .pf-startup-track i {
+  width: 100%;
+  opacity: 0.7;
+}

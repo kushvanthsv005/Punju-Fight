@@ -166,7 +166,11 @@ export function ArenaPicker({
               ))}
             </div>
             <div className="row foot">
-              {guest ? (
+              {s && "mode" in s && s.mode === "tournament" ? (
+                <small>
+                  {t("Tournament arena is fixed", "టోర్నమెంట్ బరి నిర్ణయించబడింది")}
+                </small>
+              ) : guest ? (
                 <>
                   <small>
                     {t("Proposed", "ప్రతిపాదన")} • {name(choice)}
