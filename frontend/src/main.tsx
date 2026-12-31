@@ -339,8 +339,8 @@ function App() {
       void refresh();
     });
   };
-  const send = (type: string, value?: number | boolean) => {
-    const s = current.current,
+  const send = (type: string, value?: number | boolean, expected?: Pick<Snapshot, "id" | "version">) => {
+    const s = expected ?? current.current,
       ws = socket.current;
     if (ws?.readyState === 1 && s)
       ws.send(JSON.stringify({ type, value, id: s.id, version: s.version }));
@@ -1229,10 +1229,10 @@ function App() {
     const p = snap.people[me],
       other = snap.people[1 - me],
       ok =
+        p.online &&
         other?.online &&
         p.loaded &&
         other.loaded &&
-        snap.accepted &&
         other.stake === p.stake &&
         (p.balance ?? 0) >= p.stake &&
         (other.balance ?? 0) >= other.stake;
@@ -1265,7 +1265,7 @@ function App() {
           key={snap.id}
           choice={snap.arena}
           opts={o}
-          select={(n) => send("arena", n)}
+          select={(n) => send("arena", n, snap)}
           room={snap}
           me={me}
           vote={send}
@@ -1324,8 +1324,8 @@ function App() {
                 "Both players must choose the same amount.",
                 "ఇద్దరూ ఒకే మొత్తం ఎంచుకోండి.",
               )
-              : !snap.accepted
-                ? t("The guest must accept the arena.", "అతిథి బరిని అంగీకరించాలి.")
+              : !other.online || !p.online
+                ? t("Waiting for both players to connect…", "ఇద్దరూ కనెక్ట్ అయ్యే వరకు వేచి ఉండండి…")
                 : !other.loaded || !p.loaded
                   ? t("Loading the arena…", "బరి లోడ్ అవుతోంది…")
                   : (p.balance ?? 0) < p.stake
@@ -1344,7 +1344,7 @@ function App() {
           <button
             className="primary grow"
             disabled={!ok || !!link}
-            onClick={() => send("ready", !p.ready)}
+            onClick={() => send("ready", !p.ready, snap)}
           >
             {p.ready
               ? t("Undo ready", "రద్దు చేయి")
@@ -1618,8 +1618,8 @@ function App() {
             <h3>{t("3 • Choose together", "3 • కలిసి ఎంచుకోండి")}</h3>
             <p>
               {t(
-                "Open Online and share the room code privately. The host proposes a location. The guest accepts it. Match your offers or choose Free, then both press Confirm & ready. You can switch gear before confirming.",
-                "ఆన్‌లైన్‌లో గది కోడ్ పంచుకోండి. ఒకరు బరిని ఎంచుకుని మరొకరు అంగీకరించాలి. ఇద్దరూ సమానమైన నాణేలు లేదా ఉచితం ఎంచుకుని సిద్ధం నొక్కండి.",
+                "Open Online and share the room code privately. Only the host chooses the arena; the other player follows it automatically. Tournament arenas are fixed. Match your offers or choose Free, then both press Confirm & ready after loading. You can switch gear before confirming.",
+                "ఆన్‌లైన్‌లో గది కోడ్ పంచుకోండి. హోస్ట్ బరిని ఎంచుకుంటే అతిథికి స్వయంగా మారుతుంది. టోర్నమెంట్ బరి నిర్ణీతం. ఇద్దరూ సమానమైన నాణేలు లేదా ఉచితం ఎంచుకుని, లోడ్ అయ్యాక సిద్ధం నొక్కండి.",
               )}
             </p>
             <h3>{t("4 • Win the round", "4 • గెలుపు")}</h3>

@@ -148,7 +148,9 @@ class Room:
         self.fighters = []
         self.stake = 0
         self.arena = 0
-        self.accepted = False
+        # Compatibility field for old clients: arena selection is authoritative
+        # as soon as the host chooses it, never contingent on a guest vote.
+        self.accepted = True
         for p in self.people:
             p.ready = p.again = False
             p.stake = 0
@@ -282,14 +284,16 @@ class Room:
             )
             if t == "arena":
                 require(self.mode != "tournament", "Tournament arena is fixed")
-                require(p is self.people[0], "Only the host can propose an arena")
+                require(p is self.people[0], "Only the host can change the arena")
                 n = m.get("value")
                 require(type(n) is int and -1 <= n < 8, "Unknown arena")
-                self.arena = n if n >= 0 else secrets.randbelow(8)
-                self.accepted = False
-                for seat in self.people:
-                    seat.loaded = False
-                self.revise()
+                selected = n if n >= 0 else secrets.randbelow(8)
+                if selected != self.arena:
+                    self.arena = selected
+                    for seat in self.people:
+                        seat.loaded = False
+                    # A new arena invalidates both prior ready votes.
+                    self.revise()
             elif t == "loaded":
                 require(type(m.get("value")) is int and m["value"] == self.arena)
                 p.loaded = True
@@ -301,9 +305,9 @@ class Room:
                     and m.get("value") == self.arena,
                     "Review the arena first",
                 )
-                if not self.accepted:
-                    self.accepted = True
-                    self.revise()
+                # A legacy guest acceptance is harmless and does not change
+                # readiness or the revision. New clients never send this event.
+                return
             elif t == "stake":
                 value = m.get("value")
                 require(
@@ -322,8 +326,8 @@ class Room:
                     "Match both stakes first",
                 )
                 require(
-                    self.accepted and all(q.loaded for q in self.people),
-                    "Both players must load the arena and the guest must accept",
+                    all(q.loaded for q in self.people),
+                    "Both players must load the arena",
                 )
                 require(type(m.get("value")) is bool)
                 p.ready = m["value"]

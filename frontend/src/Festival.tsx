@@ -19,7 +19,7 @@ import { Account, Options, Snapshot, request, coins, fx } from "./game";
 const art = (i: number) =>
   (window as Window & { venueArt?: string[] }).venueArt?.[i] ||
   "/venue" + i + ".jpg";
-type Vote = (kind: string, value?: number | boolean) => void;
+type Vote = (kind: string, value?: number | boolean, state?: Pick<Snapshot, "id" | "version">) => void;
 export function ArenaPicker({
   opts: o,
   choice,
@@ -39,8 +39,11 @@ export function ArenaPicker({
     [view, look] = useState(choice);
   const t = (a: string, b: string) => (o.te ? b : a);
   const name = (id: number) => stages[id][Number(o.te)];
-  const host = !!s && me === 0,
-    guest = !!s && !host;
+  const host = !!s && me === 0;
+  const tournament = s?.mode === "tournament";
+  const canEdit = !s || (host && !tournament);
+  // A guest always sees the authoritative arena, including while the 3D preview is open.
+  const preview = canEdit ? view : choice;
   const [loaded, setLoad] = useState(-1);
   useEffect(() => {
     look(choice);
@@ -69,16 +72,13 @@ export function ArenaPicker({
   const mine = s?.people[me];
   useEffect(() => {
     if (!s || mine?.loaded || loaded !== choice || !mine?.online) return;
-    const send = () => vote?.("loaded", choice);
+    const send = () => vote?.("loaded", choice, s);
     send();
     const x = setInterval(send, 1100);
     return () => clearInterval(x);
   }, [s?.id, s?.version, choice, loaded, mine?.loaded, mine?.online]);
-  const accept = () => {
-    vote?.("accept", choice);
-    show(false);
-  };
   const propose = (i: number) => {
+    if (!canEdit) return;
     select(i);
     show(false);
   };
@@ -87,7 +87,7 @@ export function ArenaPicker({
       <div className="location">
         <button
           className="venueLink"
-          aria-label="Arena selection"
+          aria-label={canEdit ? "Arena selection" : "View arena"}
           onClick={() => {
             look(choice);
             show(true);
@@ -101,7 +101,7 @@ export function ArenaPicker({
         >
           <span>
             <small>
-              <MapPin size={13} /> {t("Arena selection", "బరి ఎంపిక")}
+              <MapPin size={13} /> {canEdit ? t("Arena selection", "బరి ఎంపిక") : t("Selected arena", "ఎంచుకున్న బరి")}
             </small>
             <b data-selected-arena={choice}>{name(choice)}</b>
           </span>
@@ -109,50 +109,46 @@ export function ArenaPicker({
         </button>
         {problem && (
           <span role="alert">
-            Arena failed to load. Reload or select another arena.
+            {canEdit
+              ? t("Arena failed to load. Reload or select another arena.", "బరి లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి.")
+              : t("Arena failed to load. Reload to try again.", "బరి లోడ్ కాలేదు. మళ్లీ తెరవండి.")}
           </span>
         )}
         {s && (
           <div className="consent">
             <small>
-              {s.accepted
-                ? "✓ " + t("Arena accepted", "అంగీకరించారు")
-                : guest
-                  ? t("Host proposal", "ఆతిథ్య ఆటగాడి ఎంపిక")
-                  : t("Awaiting guest approval", "అతిథి అంగీకారం కావాలి")}
+              {tournament
+                ? t("Tournament arena is fixed", "టోర్నమెంట్ బరి నిర్ణయించబడింది")
+                : host
+                  ? t("Only you can change the arena", "మీరు మాత్రమే బరిని మార్చగలరు")
+                  : t("Arena follows the host automatically", "హోస్ట్ ఎంపిక స్వయంగా మారుతుంది")}
+              {mine?.loaded
+                ? " · " + t("Loaded", "లోడ్ అయింది")
+                : " · " + t("Loading…", "లోడ్ అవుతోంది…")}
             </small>
-            {guest && !s.accepted && (
-              <button
-                data-action="accept"
-                onClick={accept}
-                disabled={!mine?.loaded}
-              >
-                {t("Accept arena", "బరిని అంగీకరించు")}
-              </button>
-            )}
           </div>
         )}
       </div>
       {open && (
-        <div role="dialog" aria-label="Select arena" className="festivalVeil">
+        <div role="dialog" aria-label={canEdit ? "Select arena" : "View selected arena"} className="festivalVeil">
           <section className="chooser">
             <div className="row">
-              <h2>{t("Select arena", "బరిని ఎంచుకోండి")}</h2>
+              <h2>{canEdit ? t("Select arena", "బరిని ఎంచుకోండి") : t("Selected arena", "ఎంచుకున్న బరి")}</h2>
               <button onClick={() => show(false)}>
                 <ChevronLeft />
                 {t("Back", "వెనక్కి")}
               </button>
             </div>
-            <div className="pano">
-              <Panorama id={view} opts={o} />
+            <div className="pano" style={!canEdit ? { gridColumn: "1 / -1" } : undefined}>
+              <Panorama id={preview} opts={o} />
               <div>
                 <small>
-                  {stages[view][2]} · {t("Drag to look around", "తిప్పి చూడండి")}
+                  {stages[preview][2]} · {t("Drag to look around", "తిప్పి చూడండి")}
                 </small>
-                <h3>{name(view)}</h3>
+                <h3>{name(preview)}</h3>
               </div>
             </div>
-            <PageRegion className="sites" te={o.te}>
+            {canEdit && <PageRegion className="sites" te={o.te}>
               {stages.map((_, i) => (
                 <button
                   key={i}
@@ -165,27 +161,14 @@ export function ArenaPicker({
                   {i === choice && <Check size={19} />}
                 </button>
               ))}
-            </PageRegion>
+            </PageRegion>}
             <div className="row foot">
-              {s && "mode" in s && s.mode === "tournament" ? (
+              {!canEdit ? (
                 <small>
-                  {t("Tournament arena is fixed", "టోర్నమెంట్ బరి నిర్ణయించబడింది")}
+                  {tournament
+                    ? t("Tournament arena is fixed", "టోర్నమెంట్ బరి నిర్ణయించబడింది")
+                    : t("Host selected", "హోస్ట్ ఎంపిక")} • {name(choice)}
                 </small>
-              ) : guest ? (
-                <>
-                  <small>
-                    {t("Proposed", "ప్రతిపాదన")} • {name(choice)}
-                  </small>
-                  <button
-                    onClick={accept}
-                    disabled={choice !== view || s?.accepted || !mine?.loaded}
-                    className="primary"
-                  >
-                    {s?.accepted
-                      ? t("Accepted", "అంగీకరించారు")
-                      : t("Accept arena", "అంగీకరించు")}
-                  </button>
-                </>
               ) : (
                 <>
                   <button onClick={() => propose(-1)}>
@@ -193,9 +176,7 @@ export function ArenaPicker({
                     {t("Random arena", "యాదృచ్ఛికం")}
                   </button>
                   <button onClick={() => propose(view)} className="primary">
-                    {host
-                      ? t("Propose arena", "ప్రతిపాదించు")
-                      : t("Choose arena", "ఎంచుకో")}
+                    {t("Choose arena", "ఎంచుకో")}
                   </button>
                 </>
               )}
