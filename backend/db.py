@@ -161,13 +161,14 @@ def profile(uid):
     with tx() as run:
         p = dict(
             run(
-                "SELECT name,balance,wins,losses,draws,loadout FROM users WHERE id=:u",
+                "SELECT name,balance,wins,losses,draws,loadout,rating,ranked_games,ranked_wins,ranked_losses,ranked_draws,tournament_wins FROM users WHERE id=:u",
                 u=uid,
             )
             .mappings()
             .one()
         )
         p["loadout"] = json.loads(p["loadout"])
+        p["tier"] = tier(p["rating"])
         p["owned"] = (
             run("SELECT item FROM ownership WHERE uid=:u", u=uid).scalars().all()
         )
@@ -199,6 +200,7 @@ def profile(uid):
                     id=h["id"],
                     rival=h["rival"],
                     arena=h["arena"],
+                    mode=h["mode"],
                     pool=h["stake"] * 2,
                     result=result,
                     delta=h["stake"] * ({"Win": 1, "Loss": -1}.get(result, 0)),
@@ -218,22 +220,25 @@ def profile(uid):
         return p
 
 
-def lock(mid, uids, stake, arena=0):
+def lock(mid, uids, stake, arena=0, mode="friendly"):
     require(
         len(uids) == len(set(uids)) == 2
         and type(stake) is int
         and 0 <= stake <= MAX_STAKE
         and type(arena) is int
         and 0 <= arena < 8
+        and mode in ("friendly", "ranked", "tournament")
+        and (mode == "friendly" or stake == 0)
     )
     with tx() as run:
         run(
-            "INSERT INTO matches(id,a,b,stake,state,created,arena) VALUES(:m,:a,:b,:s,'locked',:t,:arena)",
+            "INSERT INTO matches(id,a,b,stake,state,created,arena,mode) VALUES(:m,:a,:b,:s,'locked',:t,:arena,:mode)",
             m=mid,
             a=uids[0],
             b=uids[1],
             s=stake,
             arena=arena,
+            mode=mode,
             t=now(),
         )
         for uid in sorted(uids):
@@ -274,7 +279,47 @@ def settle(mid, winner, reason, stats, cancel=False):
                     "draws" if winner is None else "wins" if winner == uid else "losses"
                 )
                 run(f"UPDATE users SET {field}={field}+1 WHERE id=:u", u=uid)
+        if not cancel and match["mode"] == "ranked":
+            ratings = {uid: rowlock(run, uid)["rating"] for uid in sorted(players)}
+            for uid, rival in (players, players[::-1]):
+                score = 0.5 if winner is None else float(uid == winner)
+                expected = 1 / (1 + 10 ** (max(-4000, min(4000, ratings[rival] - ratings[uid])) / 400))
+                delta = round(32 * (score - expected))
+                field = "ranked_draws" if winner is None else "ranked_wins" if uid == winner else "ranked_losses"
+                run(f"UPDATE users SET rating=CASE WHEN rating+:d<100 THEN 100 ELSE rating+:d END, ranked_games=ranked_games+1, {field}={field}+1 WHERE id=:u", u=uid, d=delta)
     return True
+
+
+def tier(rating):
+    return "Diamond" if rating >= 1500 else "Gold" if rating >= 1300 else "Silver" if rating >= 1100 else "Bronze"
+
+
+def ranked_leaders():
+    with tx() as run:
+        return [
+            {**dict(row), "tier": tier(row["rating"])}
+            for row in run("""SELECT name,rating,ranked_games,ranked_wins AS wins,
+            ranked_losses AS losses,ranked_draws AS draws,
+            rank() OVER (ORDER BY rating DESC,ranked_wins DESC) AS rank
+            FROM users WHERE ranked_games>0
+            ORDER BY rating DESC,ranked_wins DESC,name LIMIT 50""").mappings()
+        ]
+
+
+def tournament_award(tournament_id, uid):
+    """One trophy each tournament; at most one 10,000-coin bonus per IST day."""
+    today = datetime.fromtimestamp(now(), KOLKATA).date().isoformat()
+    with tx() as run:
+        rowlock(run, uid)
+        existing = run("SELECT reward FROM tournament_champions WHERE id=:i", i=tournament_id).first()
+        if existing is not None:
+            return existing.reward
+        amount = 0 if run("SELECT 1 FROM tournament_champions WHERE uid=:u AND local_date=:d AND reward>0", u=uid, d=today).first() else 10000
+        run("INSERT INTO tournament_champions VALUES(:i,:u,:d,:a)", i=tournament_id, u=uid, d=today, a=amount)
+        run("UPDATE users SET tournament_wins=tournament_wins+1 WHERE id=:u", u=uid)
+        if amount:
+            post(run, uid, "champion:" + tournament_id, amount)
+        return amount
 
 
 # The ordered claim log is also the progress record. Skipped calendar days do not advance it.

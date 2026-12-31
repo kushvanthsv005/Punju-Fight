@@ -25,6 +25,8 @@ class Peer:
     ready: bool = False
     stake: int = 0
     balance: int = 0
+    rating: int = 1000
+    rating_delta: int = 0
     loaded: bool = False
     badge: bool = False
     again: bool = False
@@ -46,6 +48,8 @@ class Peer:
             ready=self.ready,
             stake=self.stake,
             balance=self.balance,
+            rating=self.rating,
+            ratingDelta=self.rating_delta,
             loaded=self.loaded,
             badge=self.badge,
             online=self.queue is not None,
@@ -82,7 +86,7 @@ def player(uid):
     p = db.profile(uid)
     require("bird" in p["loadout"], "Select a rooster first")
     return Peer(
-        uid, p["name"], p["loadout"], balance=p["balance"], badge=p["daily"]["badge"]
+        uid, p["name"], p["loadout"], balance=p["balance"], rating=p["rating"], badge=p["daily"]["badge"]
     )
 
 
@@ -97,24 +101,29 @@ def current(uid):
     )
 
 
-def create(uid):
+def create(uid, mode="friendly"):
+    from . import tournaments
+    require(mode in ("friendly", "ranked"), "Unknown mode")
+    require(not tournaments.current(uid), "Leave your tournament first")
     require(not current(uid), "Already in a room")
     alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
     while True:
         code = "".join(secrets.choice(alphabet) for _ in range(8))
-        if code not in rooms:
+        if code not in rooms and code not in tournaments.active:
             break
-    rooms[code] = Room(code, player(uid))
+    rooms[code] = Room(code, player(uid), mode=mode)
     return code
 
 
 def join(code, uid):
+    from . import tournaments
+    require(not tournaments.current(uid), "Leave your tournament first")
     r = rooms.get(code)
     require(r is not None and r.state not in closed, "Room unavailable")
     if any(p.uid == uid for p in r.people):
         return code
     require(not current(uid), "Already in a room")
-    require(r.state == "waiting" and len(r.people) == 1, "Room unavailable")
+    require(r.mode != "tournament" and r.state == "waiting" and len(r.people) == 1, "Room unavailable")
     r.people.append(player(uid))
     r.state = "ready"
     r.revise()
@@ -122,8 +131,10 @@ def join(code, uid):
 
 
 class Room:
-    def __init__(self, code, host):
+    def __init__(self, code, host, mode="friendly", tournament=None):
         self.code = code
+        self.mode = mode
+        self.tournament = tournament
         self.people = [host]
         self.reset()
 
@@ -144,6 +155,8 @@ class Room:
             profile = db.profile(p.uid)
             p.kit = profile["loadout"]
             p.balance = profile["balance"]
+            p.rating = profile["rating"]
+            p.rating_delta = 0
             p.badge = profile["daily"]["badge"]
             p.loaded = False
             p.control = (0, 0, 0)
@@ -162,13 +175,15 @@ class Room:
         return dict(
             type="state",
             code=self.code,
+            mode=self.mode,
+            tournament=self.tournament,
             id=self.ms,
             version=self.revision,
             arena=self.arena,
             accepted=self.accepted,
             state=self.state,
             people=[p.view() for p in self.people],
-            pause=max(1, math.ceil(grace + min(missing) - clock()))
+            pause=max(1, math.ceil((180 if self.tournament and self.state in setup else grace) + min(missing) - clock()))
             if missing and self.state not in closed
             else 0,
             frames=self.ticks,
@@ -193,16 +208,23 @@ class Room:
             ]
             db.settle(
                 self.ms,
-                None if index is None else self.people[index].uid,
+                None if index is None or void else self.people[index].uid,
                 reason,
                 stats,
                 void,
             )
         for peer in self.people:
             peer.balance = db.balance(peer.uid)
+            if self.mode == "ranked":
+                rating = db.profile(peer.uid)["rating"]
+                peer.rating_delta = rating - peer.rating
+                peer.rating = rating
         self.state = "cancelled" if void else "completed"
         self.born = clock()
         self.result = dict(winner=index, reason=reason)
+        if self.tournament:
+            from . import tournaments
+            tournaments.finished(self, index, reason, void)
 
     def event(self, p, m):
         require(self.member(p.uid) is p and p.queue is not None)
@@ -236,13 +258,13 @@ class Room:
             p.last = clock()
         elif t == "leave":
             self.finish(
-                1 - self.people.index(p) if self.state == "active" else None,
+                1 - self.people.index(p) if self.state == "active" or self.tournament else None,
                 "forfeit" if self.state == "active" else "cancelled",
                 self.state != "active",
             )
         elif t == "rematch":
             require(
-                self.state == "completed"
+                self.state == "completed" and self.mode != "tournament"
                 and all(q.queue and not current(q.uid) for q in self.people),
                 "Opponent unavailable",
             )
@@ -259,6 +281,7 @@ class Room:
                 "Review the latest selections",
             )
             if t == "arena":
+                require(self.mode != "tournament", "Tournament arena is fixed")
                 require(p is self.people[0], "Only the host can propose an arena")
                 n = m.get("value")
                 require(type(n) is int and -1 <= n < 8, "Unknown arena")
@@ -287,6 +310,7 @@ class Room:
                     type(value) is int and 0 <= value <= db.MAX_STAKE,
                     "Enter a valid whole number",
                 )
+                require(self.mode == "friendly" or value == 0, "Competition matches are free")
                 p.balance = db.balance(p.uid)
                 require(value <= p.balance, "Insufficient coins")
                 p.stake = value
@@ -312,7 +336,7 @@ class Room:
                     ]
                     try:
                         db.lock(
-                            self.ms, [q.uid for q in self.people], p.stake, self.arena
+                            self.ms, [q.uid for q in self.people], p.stake, self.arena, self.mode
                         )
                         for q in self.people:
                             q.balance -= p.stake
@@ -340,9 +364,9 @@ class Room:
             if self.state in setup and now - self.born > 600:
                 self.finish(None, "expired", True)
             missing = [p for p in self.people if not p.queue]
-            if missing and now - min(p.missing for p in missing) > grace:
-                if self.state == "active" and len(missing) == 1:
-                    self.finish(1 - self.people.index(missing[0]), "timeout")
+            if missing and now - min(p.missing for p in missing) > (180 if self.tournament and self.state in setup else grace):
+                if len(missing) == 1 and (self.state == "active" or self.tournament):
+                    self.finish(1 - self.people.index(missing[0]), "timeout", self.state != "active")
                 else:
                     self.finish(None, "disconnect", True)
             if not missing and self.state in ("active", "countdown"):
@@ -396,5 +420,7 @@ async def simulate():
                     r.finish(None, "interrupted", True)
                 except Exception:
                     logging.exception("Retrying database recovery")
+        from . import tournaments
+        tournaments.expire()
         deadline = max(clock() - 0.15, deadline + 1 / combat.HZ)
         await asyncio.sleep(max(0, deadline - clock()))
