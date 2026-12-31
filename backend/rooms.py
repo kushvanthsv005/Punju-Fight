@@ -336,7 +336,8 @@ class Room:
                     self.revision += 1
                 if all(q.ready for q in self.people):
                     fighters = [
-                        combat.fighter(q.kit, i) for i, q in enumerate(self.people)
+                        combat.fighter(q.kit, i, gear_enabled=self.mode == "friendly")
+                        for i, q in enumerate(self.people)
                     ]
                     try:
                         db.lock(

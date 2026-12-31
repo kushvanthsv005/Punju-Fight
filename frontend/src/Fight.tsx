@@ -38,6 +38,7 @@ import {
   ChevronsUp as Air,
 } from "lucide-react";
 import { Scene } from "./Scene";
+import { tutorialSteps, TutorialProgress } from "./tutorial";
 import {
   capture,
   highlights,
@@ -105,6 +106,9 @@ export function Fight({
   ctrl,
   leave,
   rematch,
+  tutorial,
+  tutorialSkip,
+  tutorialRestart,
 }: {
   snap: Snapshot;
   opts: Options;
@@ -112,6 +116,9 @@ export function Fight({
   ctrl: MutableRefObject<Control>;
   leave: () => void;
   rematch: () => void;
+  tutorial?: TutorialProgress;
+  tutorialSkip?: () => void;
+  tutorialRestart?: () => void;
 }) {
   const t = (a: string, b: string) => (o.te ? b : a);
   const stick = useRef<HTMLSpanElement>(null!),
@@ -129,6 +136,7 @@ export function Fight({
     setReplay(null);
   };
   useLayoutEffect(() => {
+    if (tutorial) return;
     capture(replayBuffer.current, s);
     if (!s.result || finishSeen.current === s.id) return;
     finishSeen.current = s.id;
@@ -309,7 +317,7 @@ export function Fight({
   useEffect(() => {
     if (audible) return ambience(o, s.arena ?? 0);
   }, [audible, s.arena, o.volume, o.mute]);
-  const active = s.state === "active" && !confirm && !s.pause;
+  const active = s.state === "active" && !confirm && !s.pause && !tutorial?.complete;
 
   useEffect(() => {
     if (ticks > 0 && ticks <= 3) fx(o, "count");
@@ -410,6 +418,24 @@ export function Fight({
         opts={o}
         me={me}
       />
+      {tutorial && !confirm && (
+        <aside className={"tutorial-guide" + (tutorial.complete ? " is-complete" : "")} aria-label="Guided tutorial">
+          <div className="tutorial-copy" aria-live="polite">
+            <strong>{tutorial.complete
+              ? (tutorial.skipped ? t("Tutorial finished · some steps skipped", "ట్యుటోరియల్ ముగిసింది") : t("Tutorial complete! ✓", "ట్యుటోరియల్ పూర్తయింది! ✓"))
+              : (tutorial.success ? "✓ " : "") + (tutorial.index + 1) + "/" + tutorial.total + " · " + tutorialSteps[tutorial.index][o.te ? 2 : 0]}</strong>
+            <span>{tutorial.complete
+              ? t("Local practice only. No rank or reward changes.", "స్థానిక సాధన మాత్రమే. ర్యాంక్, బహుమతి మారదు.")
+              : tutorialSteps[tutorial.index][o.te ? 3 : 1]}</span>
+          </div>
+          <div className="tutorial-actions">
+            {!tutorial.complete && <button onClick={tutorialSkip}>{t("Skip step", "దాటవేయి")}</button>}
+            <button onClick={tutorialRestart}>{t("Restart", "మళ్లీ")}</button>
+            <button onClick={leave}>{tutorial.complete ? t("Done", "పూర్తి") : t("Exit", "వెళ్ళు")}</button>
+          </div>
+          <progress value={tutorial.complete ? tutorial.total : tutorial.index + Number(tutorial.success)} max={tutorial.total} />
+        </aside>
+      )}
       {replay && (
         <div
           className={
@@ -506,7 +532,7 @@ export function Fight({
               );
             })}
             <strong className="timer">
-              {Math.min(60, Math.ceil((1800 - s.frames) / 30))}
+              {tutorial ? t("GUIDE", "సాధన") : Math.min(60, Math.ceil((1800 - s.frames) / 30))}
             </strong>
           </div>
           {feedback && (

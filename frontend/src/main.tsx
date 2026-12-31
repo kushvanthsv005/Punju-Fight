@@ -50,7 +50,7 @@ import { ArenaPicker, Offers, Rewards } from "./Festival";
 import { stages } from "./landscape";
 import { warm } from "./Scene";
 import { Gift, Crown } from "lucide-react";
-import { signature } from "./combat";
+import { gearBonus, GearBonus, signature } from "./combat";
 import {
   actions,
   Account,
@@ -71,6 +71,8 @@ import {
 } from "./game";
 import { Scene } from "./Scene";
 import { Practice } from "./practice";
+import { Tutorial, TutorialProgress } from "./tutorial";
+import "./tutorial.css";
 import { Fight, teActions, keyName, names } from "./Fight";
 
 const standalone = document.documentElement.dataset.solo === "true";
@@ -163,6 +165,12 @@ function App() {
     [level, difficulty] = useState(1),
     [solo, play] = useState(false),
     [rerun, again] = useState(0);
+  const [tutorialMode, setTutorialMode] = useState(false);
+  const [tutorialProgress, setTutorialProgress] = useState<TutorialProgress | null>(null);
+  const [tutorialDone, setTutorialDone] = useState(() => {
+    try { return localStorage.getItem("pf-tutorial-v1") === "complete"; } catch { return false; }
+  });
+  const lesson = useRef<Tutorial | null>(null);
   const [watchCode, setWatchCode] = useState("");
   const [tournament, setTournament] = useState<Tournament | null>(null);
   const [tournamentCode, setTournamentCode] = useState("");
@@ -466,12 +474,15 @@ function App() {
   }, [code]);
   useEffect(() => {
     if (!solo) return;
-    const ai = new Practice(
-      user?.name || "Guest",
-      user?.loadout.bird ? user.loadout : { bird: trainingBird },
-      level,
-      arena,
-    );
+    const kit = user?.loadout.bird ? user.loadout : { bird: trainingBird };
+    const ai = tutorialMode
+      ? new Tutorial(user?.name || "Guest", kit, arena)
+      : new Practice(user?.name || "Guest", kit, level, arena);
+    lesson.current = ai instanceof Tutorial ? ai : null;
+    if (ai instanceof Tutorial) {
+      setTutorialProgress(ai.progress());
+      setSnap(ai.state);
+    }
     let prev = performance.now(),
       pending = 0;
     const step = () => {
@@ -489,15 +500,51 @@ function App() {
         next = ai.tick(sample(ctrl.current));
       }
       setSnap(next);
+      if (ai instanceof Tutorial) {
+        const p = ai.progress();
+        setTutorialProgress(old => old && old.index === p.index && old.success === p.success && old.skipped === p.skipped && old.complete === p.complete ? old : p);
+        if (p.complete) {
+          if (!p.skipped) {
+            try { localStorage.setItem("pf-tutorial-v1", "complete"); } catch {}
+            setTutorialDone(true);
+          }
+          clearInterval(timer);
+        }
+      }
       if (ai.state.result) clearInterval(timer);
     };
     const timer = setInterval(step, 1000 / 30);
-    return () => clearInterval(timer);
-  }, [solo, rerun]);
+    return () => {
+      clearInterval(timer);
+      if (lesson.current === ai) lesson.current = null;
+    };
+  }, [solo, rerun, tutorialMode]);
   function stopSolo() {
     play(false);
+    setTutorialMode(false);
+    setTutorialProgress(null);
+    lesson.current = null;
     setSnap(null);
     go(9);
+  }
+  function startTutorial() {
+    if (code || tournamentCode) {
+      notify(t("Leave the online room or tournament before starting the tutorial.", "ట్యుటోరియల్ ముందు ఆన్‌లైన్ గది లేదా టోర్నమెంట్ వదలండి."));
+      return;
+    }
+    void attempt(async () => {
+      await warm(arena);
+      ctrl.current = neutral();
+      setTutorialProgress(null);
+      setTutorialMode(true);
+      play(true);
+    });
+  }
+  function restartTutorial() {
+    ctrl.current = neutral();
+    setTutorialProgress(null);
+    setSnap(null);
+    again(rerun + 1);
   }
   const auth = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -825,12 +872,16 @@ function App() {
           onClick={() =>
             attempt(async () => {
               await warm(arena);
+              setTutorialMode(false);
               play(true);
             })
           }
         >
           {t("Start practice", "సాధన మొదలుపెట్టు")}
           <ArrowRight />
+        </button>
+        <button className="wide tutorial-entry" disabled={busy} onClick={startTutorial}>
+          <BookOpen size={18} /> {tutorialDone ? t("Replay guided tutorial", "మళ్లీ ట్యుటోరియల్") : t("Guided tutorial", "ట్యుటోరియల్")}
         </button>
         {standalone && (
           <details className="tune">
@@ -945,9 +996,21 @@ function App() {
           <button className="plain wide" onClick={() => go(8)}>
             {t("How to play", "ఆట విధానం")} <ChevronRight />
           </button>
+          <button className="wide tutorial-home" disabled={busy} onClick={startTutorial}>
+            <BookOpen size={17} /> {tutorialDone ? t("Replay tutorial", "మళ్లీ ట్యుటోరియల్") : t("Tutorial", "ట్యుటోరియల్")}
+          </button>
         </PageRegion>
       </section>
     );
+  }
+  function gearText(b: GearBonus) {
+    const parts = [
+      b.power ? t("Attack damage", "దాడి") + " +" + b.power : "",
+      b.armor ? t("Defense", "రక్షణ") + " +" + b.armor : "",
+      b.speed ? t("Movement", "వేగం") + " +" + b.speed + t("/sec", "/సె.") : "",
+      b.regen ? t("Stamina recovery", "శక్తి రికవరీ") + " +" + b.regen + t("/sec", "/సె.") : "",
+    ].filter(Boolean);
+    return parts.join(" · ") || t("No gear bonus", "గేర్ బోనస్ లేదు");
   }
   function shop(u: Account) {
     const own = screen === 3,
@@ -1075,8 +1138,14 @@ function App() {
                 ))}
               </div>
             ) : (
-              <p>{t("Cosmetic only • No combat advantage", "అలంకరణ మాత్రమే")}</p>
+              <p className="gear-bonus" data-gear-bonus>
+                {gearText(gearBonus({ [it.slot]: it.id }))}
+              </p>
             )}
+            <p className="gear-equipped" data-equipped-bonus>
+              <b>{t("Equipped bonus", "ఎంపిక బోనస్")}:</b> {gearText(gearBonus(u.loadout))}
+              <br /><small>{t("Friendly & Practice only; ranked and tournament use base stats. Same bonus at every rarity.", "స్నేహితుల ఆట, సాధనలో మాత్రమే. ర్యాంక్, టోర్నమెంట్‌లో అసలు శక్తి. రారిటీ మారినా బోనస్ అదే.")}</small>
+            </p>
             <div className="row">
               <button
                 data-action="item"
@@ -1431,6 +1500,7 @@ function App() {
             </p>
             <h3>{t("Equipped", "ఎంపిక")}</h3>
             <p>{names(u.loadout, o.te) || "—"}</p>
+            <p>{t("Equipped bonus", "ఎంపిక బోనస్")}: {gearText(gearBonus(u.loadout))}</p>
             <h3>{screenName(3)}</h3>
             <p>{u.owned.map(itemName).join(" · ") || "—"}</p>
             <details className="ledger">
@@ -1569,8 +1639,8 @@ function App() {
             <h3>{t("1 • Choose a rooster", "1 • పుంజును ఎంచుకోండి")}</h3>
             <p>
               {t(
-                "Buy one in Shop, then press Select. Try the 360° view. All birds have the same total attribute points. Gear changes your look only.",
-                "అంగడిలో పుంజును కొని ఎంచుకోండి. సామగ్రి అందం కోసం మాత్రమే.",
+                "Buy one in Shop, then press Select. Try the 360° view. All birds have the same total base attribute points. Gear grants small bonuses in friendly and practice matches; ranked and tournaments use base stats.",
+                "అంగడిలో పుంజును కొని ఎంచుకోండి. స్నేహితుల ఆట, సాధనలో సామగ్రి చిన్న బోనస్ ఇస్తుంది. ర్యాంక్, టోర్నమెంట్‌లో అసలు శక్తి మాత్రమే.",
               )}
             </p>
             <h3>{t("2 • Watch the rings", "2 • వలయాలు")}</h3>
@@ -1665,9 +1735,15 @@ function App() {
         <Fight
           key={snap.id}
           snap={snap}
-          opts={o}
+          opts={tutorialMode ? { ...o, visibleActions: defaults.visibleActions, touch: o.touch || matchMedia("(any-pointer: coarse)").matches } : o}
           me={me}
           ctrl={ctrl}
+          tutorial={tutorialMode && tutorialProgress ? tutorialProgress : undefined}
+          tutorialSkip={() => {
+            lesson.current?.skip();
+            if (lesson.current) setTutorialProgress(lesson.current.progress());
+          }}
+          tutorialRestart={restartTutorial}
           leave={() => {
             if (solo) stopSolo();
             else if (snap.result) clearRoom();

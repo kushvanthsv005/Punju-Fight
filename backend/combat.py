@@ -33,9 +33,31 @@ DURATION = {
 BOOST = ("speed", "power", "shield", "stamina")
 
 
-def fighter(kit, side):
+# Only catalog items actually equipped in the correct slot contribute.
+# Identical limits for each rarity keep these fictional game bonuses modest.
+GEAR_LIMITS = {"blade": {"power": 1}, "guard": {"armor": 1},
+               "skin": {"speed": 0.12, "regen": 1}}
+
+
+def gear_bonus(kit, enabled=True):
+    bonus = dict(power=0, armor=0, speed=0, regen=0)
+    if not enabled:
+        return bonus
+    for slot, caps in GEAR_LIMITS.items():
+        identifier = kit.get(slot)
+        item = items.get(identifier) if isinstance(identifier, str) else None
+        if item and item["slot"] == slot:
+            for attr, cap in caps.items():
+                value = item.get("bonus", {}).get(attr, 0)
+                if type(value) in (float, int) and math.isfinite(value):
+                    bonus[attr] += min(cap, max(0, value))
+    return bonus
+
+
+def fighter(kit, side, gear_enabled=True):
     bird = kit["bird"]
     energy, speed, armor, power = items[bird]["stats"]
+    gear = gear_bonus(kit, gear_enabled)
     return dict(
         bird=bird,
         x=-2.4 if not side else 2.4,
@@ -45,10 +67,10 @@ def fighter(kit, side):
         sp=100,
         move="idle",
         age=0,
-        speed=3.6 + (speed - 75) * 0.035,
-        armor=(armor - 75) * 0.035,
-        power=(power - 75) * 0.05,
-        regen=18 + (energy - 75) * 0.24,
+        speed=3.6 + (speed - 75) * 0.035 + gear["speed"],
+        armor=(armor - 75) * 0.035 + gear["armor"],
+        power=(power - 75) * 0.05 + gear["power"],
+        regen=18 + (energy - 75) * 0.24 + gear["regen"],
         cd=[0] * 10,
         flash=0,
         hits=0,

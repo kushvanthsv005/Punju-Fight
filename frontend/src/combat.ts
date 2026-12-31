@@ -71,9 +71,31 @@ export const cooldowns = (p: Fighter) => [
 ];
 export const price = [0, 0, 0, 0, 0, 0, 35, 100, 0, 0, 0];
 
-export function fighter(kit: Kit, side: number): Fighter {
+export type GearBonus = { power: number; armor: number; speed: number; regen: number };
+const gearLimits: Record<"blade" | "guard" | "skin", Partial<GearBonus>> = {
+  blade: { power: 1 }, guard: { armor: 1 }, skin: { speed: 0.12, regen: 1 },
+};
+export function gearBonus(kit: Kit, enabled = true): GearBonus {
+  const bonus = { power: 0, armor: 0, speed: 0, regen: 0 };
+  if (!enabled) return bonus;
+  for (const slot of ["blade", "guard", "skin"] as const) {
+    const id = kit[slot];
+    const it = typeof id === "string" ? data.find(i => i.id === id && i.slot === slot) : undefined;
+    if (!it) continue;
+    const values = (it as { bonus?: Partial<GearBonus> }).bonus;
+    for (const key of Object.keys(gearLimits[slot]) as (keyof GearBonus)[]) {
+      const value = values?.[key];
+      if (typeof value === "number" && Number.isFinite(value))
+        bonus[key] += Math.min(gearLimits[slot][key]!, Math.max(0, value));
+    }
+  }
+  return bonus;
+}
+
+export function fighter(kit: Kit, side: number, gearEnabled = true): Fighter {
   const bird = kit.bird!,
     [energy, speed, armor, power] = data.find((i) => i.id === bird)!.stats!;
+  const gear = gearBonus(kit, gearEnabled);
   return {
     bird,
     x: side ? 2.4 : -2.4,
@@ -82,10 +104,10 @@ export function fighter(kit: Kit, side: number): Fighter {
     sp: 100,
     move: "idle",
     age: 0,
-    speed: 3.6 + (speed - 75) * 0.035,
-    armor: (armor - 75) * 0.035,
-    power: (power - 75) * 0.05,
-    regen: 18 + (energy - 75) * 0.24,
+    speed: 3.6 + (speed - 75) * 0.035 + gear.speed,
+    armor: (armor - 75) * 0.035 + gear.armor,
+    power: (power - 75) * 0.05 + gear.power,
+    regen: 18 + (energy - 75) * 0.24 + gear.regen,
     cd: Array(10).fill(0),
     flash: 0,
     hits: 0,

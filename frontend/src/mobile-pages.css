@@ -1,6 +1,8 @@
 /* Online mode cards work in every orientation. */
 .page-region { display: contents; }
-.page-nav { display: none; }
+.page-region > :first-child:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+/* Native scrolling on desktop and touch: no synthetic page jumps. */
+.region-grid > .grid, .region-inspect > .inspect, .region-sites > .sites { min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
 .online-menu { width: min(100%, 850px); }
 .online-title { justify-content: space-between; align-items: center; }
 .online-title h2 { margin: 0; }
@@ -23,10 +25,19 @@
   .region-sites { height: 100%; }
   .region-sites > .sites { flex: 1 1 0; }
   .region-inspect > .inspect { flex: 1 1 0; }
-  .page-region.is-paged > :first-child { overflow: hidden; }
-  .page-nav { display: flex; justify-content: center; align-items: center; flex: 0 0 auto; gap: 8px; min-height: 30px; padding: 1px 4px; font-size: 12px; }
-  .page-nav button { min-width: 43px; min-height: 30px; padding: 2px 6px; }
-  .page-nav button svg { width: 17px; height: 17px; }
+  .region-content > .content,
+  .region-homeActions > .homeActions,
+  .region-grid > .grid,
+  .region-inspect > .inspect,
+  .region-sites > .sites {
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+  .app > .region-content > .content:has(.festivalVeil) { overflow: visible; touch-action: auto; }
   .content > .online-menu { padding: 6px; gap: 5px; }
   .online-title { flex-wrap: nowrap !important; }
   .online-title h2 { font-size: clamp(18px, 6dvh, 25px) !important; }
@@ -99,4 +110,22 @@
   .match .veil .sheet h2 { font-size: 22px; }
   .match .results { padding: 4px 6px; gap: 3px 6px; }
   .match .results span { font-size: 11px; }
+}
+
+/* The item preview still rotates on horizontal drag, but an upward/downward
+   swipe across it scrolls the inspector. Gameplay canvases are not changed. */
+.shop .inspect .model, .shop .inspect .model canvas { touch-action: pan-y !important; }
+
+/* Desktop/laptop landscape: wheel/trackpad scrolls the same finite panels. */
+@media (orientation: landscape) and (any-pointer: fine) {
+  html, body, #root { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+  .app { height: 100dvh; min-height: 0; overflow: hidden; }
+  .region-content > .content {
+    min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  }
+  .region-content > .content:has(.festivalVeil) { overflow: visible; }
+  .content .shop { height: 100%; min-height: 0; }
+  .shop .grid { min-height: 0; overflow-y: auto; }
+  .shop .inspect { min-height: 0; overflow-y: auto; }
+  .home .homeActions { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
 }

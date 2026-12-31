@@ -1,0 +1,30 @@
+/* Guided local practice only: keep all combat controls reachable. */
+.tutorial-guide {
+  position: absolute; top: clamp(95px, 19vh, 144px); left: 50%; transform: translateX(-50%);
+  width: min(92%, 790px); z-index: 8; display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: space-between; gap: 6px;
+  padding: 7px 10px; border: 1px solid #ffcc796c; border-radius: 9px;
+  background: #1c1214ed; color: #ffedcf; font-size: 14px;
+}
+.tutorial-guide strong { color: var(--gold); }
+.tutorial-guide .tutorial-copy { display: grid; gap: 2px; flex: 1 1 200px; min-width: 0; }
+.tutorial-guide .tutorial-copy span { line-height: 1.15; }
+.tutorial-guide .tutorial-actions { display: flex; gap: 4px; flex-wrap: nowrap; }
+.tutorial-guide button { padding: 4px 8px; min-height: 38px; font-size: 13px; white-space: normal; }
+.tutorial-guide progress { width: 100%; height: 5px; accent-color: var(--gold); }
+.tutorial-guide.is-complete { top: 35%; width: min(90%, 550px); }
+.gear-bonus, .gear-equipped { font-size: 13px; line-height: 1.25; color: #ffd18b; }
+.gear-equipped small { color: #f2dfc2; font-size: 11px; }
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 1280px) and (any-pointer: coarse) {
+  .tutorial-guide { top: calc(var(--pf-inset-top, 4px) + 74px); width: min(96%, 740px); padding: 3px 5px; gap: 3px; font-size: 11px; }
+  .tutorial-guide .tutorial-copy { flex: 1 1 180px; gap: 1px; }
+  .tutorial-guide button { min-height: 30px; padding: 3px 6px; font-size: 11px; }
+  .tutorial-guide progress { height: 3px; }
+  .tutorial-guide.is-complete { top: 35%; }
+  .homeActions .tutorial-home { grid-column: 1 / -1; min-height: 34px; }
+  .training .tutorial-entry { grid-column: 1 / -1; }
+}
+@media (orientation: landscape) and (max-height: 260px) and (any-pointer: coarse) {
+  .tutorial-guide { top: calc(var(--pf-inset-top, 4px) + 62px); }
+  .homeActions button { min-height: 34px; }
+}
