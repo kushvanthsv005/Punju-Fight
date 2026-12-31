@@ -27,6 +27,7 @@ import {
   Feather,
   Medal,
   LogOut,
+  Eye,
 } from "lucide-react";
 import "@fontsource/barlow/latin-500.css";
 import "@fontsource/barlow/latin-700.css";
@@ -40,9 +41,11 @@ import "./competition.css";
 import "./startup.css";
 import "./spectator.css";
 import "./mobile-landscape.css";
+import "./mobile-pages.css";
+import { PageRegion } from "./PageRegion";
 import { Spectator, WatchEntry } from "./Spectator";
 import { LoadingScreen, LandscapePrompt } from "./Startup";
-import { Tournament, TournamentEntry, TournamentPanel } from "./Tournament";
+import { Tournament, TournamentPanel } from "./Tournament";
 import { ArenaPicker, Offers, Rewards } from "./Festival";
 import { stages } from "./landscape";
 import { warm } from "./Scene";
@@ -164,6 +167,7 @@ function App() {
   const [tournament, setTournament] = useState<Tournament | null>(null);
   const [tournamentCode, setTournamentCode] = useState("");
   const [rankedOnly, setRankedOnly] = useState(true);
+  const [onlineMode, setOnlineMode] = useState("");
   const [arena, chooseArena] = useState(0);
   const [trainingBird, chooseTraining] = useState("r0");
   const ctrl = useRef(neutral()),
@@ -173,6 +177,7 @@ function App() {
   const itemName = (id: string) => (o.te ? items[id].te : items[id].name);
   const set = (patch: Partial<Options>) => option({ ...o, ...patch });
   const navigate = (n: number) => {
+    if (n === 4) setOnlineMode("");
     if (n === 1 || n === 2 || n === 3) {
       const slot = n === 2 ? "blade" : "bird";
       filterBy(slot);
@@ -896,7 +901,7 @@ function App() {
             </p>
           </div>
         </div>
-        <div className="homeActions">
+        <PageRegion className="homeActions" te={o.te}>
           <div className="record">
             {[
               [u.wins, t("Wins", "విజయాలు")],
@@ -940,7 +945,7 @@ function App() {
           <button className="plain wide" onClick={() => go(8)}>
             {t("How to play", "ఆట విధానం")} <ChevronRight />
           </button>
-        </div>
+        </PageRegion>
       </section>
     );
   }
@@ -1001,7 +1006,7 @@ function App() {
               ))}
             </div>
           )}
-          <div className="grid">
+          <PageRegion className="grid" te={o.te}>
             {list.map((i) => (
               <button
                 key={i.id}
@@ -1039,9 +1044,9 @@ function App() {
                 </small>
               </button>
             ))}
-          </div>
+          </PageRegion>
         </div>
-        <div className="inspect">
+        <PageRegion className="inspect" te={o.te}>
           <div className="row">
             <span className={"rarity " + it.rarity}>{it.rarity}</span>
             <small>
@@ -1108,7 +1113,7 @@ function App() {
               )}
             </div>
           </div>
-        </div>
+        </PageRegion>
       </section>
     );
   }
@@ -1146,88 +1151,80 @@ function App() {
           {t("Loading tournament…", "టోర్నమెంట్ లోడ్ అవుతోంది…")}
         </div>
       );
-    if (!code)
+    if (!code) {
+      const modes = [
+        ["create", "Create room", "గది సృష్టించు", Users],
+        ["ranked", "Ranked match", "ర్యాంక్ మ్యాచ్", Medal],
+        ["watch", "Spectator mode", "వీక్షకుల మోడ్", Eye],
+        ["join", "Join room", "గదిలో చేరు", Swords],
+        ["tcreate", "Create tournament", "టోర్నమెంట్ సృష్టించు", Trophy],
+        ["tjoin", "Join tournament", "టోర్నమెంట్‌లో చేరు", Crown],
+      ] as const;
+      const selected = modes.find(([id]) => id === onlineMode);
+      const joinForm = (tournamentJoin: boolean) => (
+        <form className="row" onSubmit={(e) => {
+          e.preventDefault();
+          const c = String(new FormData(e.currentTarget).get("code")).trim().toUpperCase();
+          void attempt(async () => {
+            if (tournamentJoin)
+              applyTournament(await request("tournament-join", { code: c }));
+            else room((await request("join", { code: c })).code);
+          });
+        }}>
+          <input name="code" aria-label={tournamentJoin ? "Tournament code" : "Room code"}
+            required placeholder="ABCD2345" pattern="[A-Za-z0-9]{8}" maxLength={8} />
+          <button className="primary" disabled={busy}>{t("Join", "చేరు")}</button>
+        </form>
+      );
       return (
-        <section className="sheet lobby">
-          <div className="eyebrow">
-            <Users /> {t("Private • 1 vs 1", "స్నేహితులతో")}
+        <section className="sheet online-menu" key={onlineMode || "modes"}>
+          <div className="row online-title">
+            <h2>{selected ? t(selected[1], selected[2]) : t("Online lobby", "ఆన్‌లైన్ లాబీ")}</h2>
+            {selected ? (
+              <button onClick={() => setOnlineMode("")}><ChevronLeft />{t("Back", "వెనక్కి")}</button>
+            ) : (
+              <button onClick={() => navigate(3)}>{names(u.loadout, o.te)} · {t("Edit", "మార్చు")}</button>
+            )}
           </div>
-          <h2>{t("Online lobby", "ఆన్‌లైన్ లాబీ")}</h2>
-          <div className="fighter-line">
-            <img src={"/" + u.loadout.bird + ".webp"} />
-            <span>{names(u.loadout, o.te)}</span>
-            <button onClick={() => navigate(3)}>{t("Edit", "మార్చు")}</button>
-          </div>
-          <button
-            className="primary wide"
-            disabled={busy}
-            onClick={() =>
-              attempt(async () => room((await request("rooms", {})).code))
-            }
-          >
-            {t("Create room", "గది సృష్టించు")}
-            <ArrowRight />
-          </button>
-          <div className="competition-card">
-            <h3>
-              <Medal /> {t("Ranked match", "ర్యాంక్ మ్యాచ్")}
-            </h3>
-            <p>
-              {u.tier || "Bronze"} · {u.rating ?? 1000} RP ·{" "}
-              {t("No coin stake", "ఉచితం")}
-            </p>
-            <button
-              className="primary wide"
-              disabled={busy}
-              onClick={() =>
-                void attempt(async () =>
-                  room((await request("ranked-rooms", {})).code),
-                )
-              }
-            >
-              {t("Create ranked room", "ర్యాంక్ గది సృష్టించు")}
-            </button>
-          </div>
-          <p>{t("Or enter a friend’s code", "లేదా స్నేహితుడి కోడ్ ఇవ్వండి")}</p>
-          <form
-            className="row"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const c = String(new FormData(e.currentTarget).get("code"))
-                .trim()
-                .toUpperCase();
-              void attempt(async () =>
-                room((await request("join", { code: c })).code),
-              );
-            }}
-          >
-            <input
-              name="code"
-              aria-label="Room code"
-              required
-              placeholder="ABCD2345"
-              pattern="[A-Za-z0-9]{8}"
-              maxLength={8}
-            />
-            <button disabled={busy}>{t("Join", "చేరు")}</button>
-          </form>
-          <WatchEntry te={o.te} watch={setWatchCode} />
-          <TournamentEntry
-            te={o.te}
-            busy={busy}
-            create={() =>
-              void attempt(async () =>
-                applyTournament(await request("tournaments", {})),
-              )
-            }
-            join={(c) =>
-              void attempt(async () =>
-                applyTournament(await request("tournament-join", { code: c })),
-              )
-            }
-          />
+          {!selected ? (
+            <div className="online-cards">
+              {modes.map(([id, en, te, Icon]) => (
+                <button key={id} className="online-mode-card" onClick={() => setOnlineMode(id)}>
+                  <Icon /><strong>{t(en, te)}</strong>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="online-mode-detail">
+              {onlineMode === "create" && <>
+                <p>{t("Create a private room and share its code with a friend.", "గది సృష్టించి కోడ్ స్నేహితుడికి పంపండి.")}</p>
+                <button className="primary wide" disabled={busy} onClick={() =>
+                  void attempt(async () => room((await request("rooms", {})).code))}>
+                  {t("Create room", "గది సృష్టించు")}<ArrowRight />
+                </button>
+              </>}
+              {onlineMode === "ranked" && <>
+                <p>{u.tier || "Bronze"} · {u.rating ?? 1000} RP · {t("No coin stake", "ఉచితం")}</p>
+                <button className="primary wide" disabled={busy} onClick={() =>
+                  void attempt(async () => room((await request("ranked-rooms", {})).code))}>
+                  {t("Create ranked room", "ర్యాంక్ గది సృష్టించు")}
+                </button>
+              </>}
+              {onlineMode === "watch" && <WatchEntry te={o.te} watch={setWatchCode} />}
+              {onlineMode === "join" && <><p>{t("Enter a friend's room code", "స్నేహితుడి కోడ్ ఇవ్వండి")}</p>{joinForm(false)}</>}
+              {onlineMode === "tcreate" && <>
+                <p>{t("2–8 friends • knockout bracket • free entry", "2–8 స్నేహితులు • ఉచిత ప్రవేశం")}</p>
+                <button className="primary wide" disabled={busy} onClick={() =>
+                  void attempt(async () => applyTournament(await request("tournaments", {})))}>
+                  {t("Create tournament", "టోర్నమెంట్ సృష్టించు")}
+                </button>
+              </>}
+              {onlineMode === "tjoin" && <><p>{t("Enter a tournament code", "టోర్నమెంట్ కోడ్ ఇవ్వండి")}</p>{joinForm(true)}</>}
+            </div>
+          )}
         </section>
       );
+    }
     if (!snap) return <div className="sheet">{link || "Connecting…"}</div>;
     const p = snap.people[me],
       other = snap.people[1 - me],
@@ -1716,7 +1713,7 @@ function App() {
               )}
             </div>
           </header>
-          <main key={screen} className={"content s" + screen}>
+          <PageRegion key={screen} tag="main" className={"content s" + screen} te={o.te}>
             {screen === 9
               ? training()
               : user
@@ -1728,7 +1725,7 @@ function App() {
                       ? lobby(user)
                       : extras(user)
                 : null}
-          </main>
+          </PageRegion>
           {user && (
             <nav>
               {(code ? [4, 3, 2, 1] : [0, 1, 2, 3, 4, 5, 6, 8]).map(navButton)}

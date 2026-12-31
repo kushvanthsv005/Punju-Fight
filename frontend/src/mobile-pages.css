@@ -1,0 +1,102 @@
+/* Online mode cards work in every orientation. */
+.page-region { display: contents; }
+.page-nav { display: none; }
+.online-menu { width: min(100%, 850px); }
+.online-title { justify-content: space-between; align-items: center; }
+.online-title h2 { margin: 0; }
+.online-title button { min-width: 0; }
+.online-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.online-mode-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; min-height: 76px; padding: 12px; text-align: center; white-space: normal; }
+.online-mode-card svg { width: 24px; height: 24px; color: var(--gold, #ffb13b); }
+.online-mode-detail { display: grid; gap: 10px; min-width: 0; }
+.online-mode-detail form { display: flex; }
+.online-mode-detail input { flex: 1; min-width: 0; }
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 1280px) and (any-pointer: coarse) {
+  .page-region { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  .app > .region-content { flex: 1 1 0; width: 100%; }
+  .region-content > .content { flex: 1 1 0; }
+  .region-homeActions { align-self: center; max-height: 100%; }
+  .region-homeActions > .homeActions { flex: 1 1 auto; max-height: 100%; }
+  .region-grid { flex: 1 1 0; }
+  .region-grid > .grid { flex: 1 1 0; }
+  .region-inspect { height: 100%; }
+  .region-sites { height: 100%; }
+  .region-sites > .sites { flex: 1 1 0; }
+  .region-inspect > .inspect { flex: 1 1 0; }
+  .page-region.is-paged > :first-child { overflow: hidden; }
+  .page-nav { display: flex; justify-content: center; align-items: center; flex: 0 0 auto; gap: 8px; min-height: 30px; padding: 1px 4px; font-size: 12px; }
+  .page-nav button { min-width: 43px; min-height: 30px; padding: 2px 6px; }
+  .page-nav button svg { width: 17px; height: 17px; }
+  .content > .online-menu { padding: 6px; gap: 5px; }
+  .online-title { flex-wrap: nowrap !important; }
+  .online-title h2 { font-size: clamp(18px, 6dvh, 25px) !important; }
+  .online-title button { min-height: 30px !important; max-width: 55%; font-size: 11px !important; overflow-wrap: anywhere; }
+  .online-cards { gap: 5px; }
+  .content .online-mode-card { min-height: 48px !important; padding: 4px !important; gap: 3px; font-size: 12px !important; }
+  .online-mode-card svg { width: 19px; height: 19px; }
+  .online-mode-detail { gap: 5px; }
+  .online-mode-detail .competition-card { padding: 6px; margin: 0; }
+  .online-mode-detail .competition-card h3 { display:none; } /* duplicate title above */
+  .online-mode-detail .competition-card p { margin: 0 0 4px; }
+  .online-mode-detail .competition-card form { margin: 0; }
+  .content .online-mode-detail button { min-height: 36px; }
+  @media (max-height: 300px) {
+    .app > header { padding-block: 2px; }
+    .app > header button { min-height: 29px; padding: 2px 6px; }
+    .app > nav { padding-block: 1px; }
+    .app > nav button { min-height: 31px; font-size: 10px; padding: 1px; flex-direction: row; }
+    .app > nav button svg { width: 13px; height: 13px; }
+    .app > .region-content > .content { padding-block: 3px; }
+    .welcome .welcomeTop button { min-height: 28px; }
+    .welcome .auth h2 { margin: 1px 0 3px; }
+    .welcome .auth .bonus { margin: 0; grid-column: 1; font-size: 11px; align-self: center; }
+    .welcome .auth form:has(.bonus) > .primary { grid-column: 2; font-size: 14px; }
+    .welcome .auth .plain { min-height: 25px; margin-top: 1px; }
+    .welcome .auth .primary { min-height: 32px; }
+    .welcome .auth label { margin-top: 1px; }
+    .welcome .auth form { gap: 2px 6px; }
+    .welcome .auth .switch button { min-height: 26px; }
+    .welcome .auth .fine { font-size: 10px; }
+    .app > .welcome { padding-top: calc(var(--pf-inset-top) + 32px); }
+    .homeActions { padding: 3px; }
+    .homeActions button { min-height: 30px; padding: 2px; }
+    .homeActions .record { margin-bottom: 2px; }
+    .homeActions .record b { font-size: 16px; }
+  }
+}
+@media (orientation: portrait) and (max-width: 420px) {
+  .online-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (orientation: landscape) and (max-height: 340px) and (max-width: 1280px) and (any-pointer: coarse) {
+  .home .homeActions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 4px; align-content: center; }
+  .homeActions .record { grid-column: 1 / -1; }
+  .homeActions button + button { margin-top: 0; }
+  .homeActions button { min-height: 40px; font-size: 11px; }
+  .homeActions .primary { font-size: 13px; }
+  .homeActions .rewardLink { flex-wrap: wrap; }
+  .homeActions .rewardLink span { font-size: 10px; }
+}
+/* The software keyboard can reduce the screen below usable page height.
+   Allow native focus/scroll behavior only while typing in that situation. */
+@media (orientation: landscape) and (max-height: 210px) and (any-pointer: coarse) {
+  html:has(input:focus), body:has(input:focus), #root:has(input:focus) { overflow: auto; }
+  .app:has(input:focus) { min-height: 240px; max-height: none; overflow: visible; }
+  .page-region:has(input:focus) > :first-child { overflow-y: auto; }
+}
+@media (orientation: landscape) and (max-height: 300px) and (max-width: 1280px) and (any-pointer: coarse) {
+  .welcome .auth form > .bonus { grid-column: 1; margin: 0; font-size: 11px; align-self: center; }
+  .welcome .auth form:has(.bonus) > .primary { grid-column: 2; min-height: 34px; }
+  .welcome .auth { padding: 0; }
+  .welcome .auth .fine { margin: 1px 0 0; }
+  .welcome .auth .eyebrow { font-size: 9px; }
+  .welcome .auth h2 { margin: 0 0 2px; }
+  .watch-view .watch-waiting { padding: 7px; gap: 4px; }
+  .watch-view .watch-waiting > svg { width: 22px; height: 22px; }
+  .watch-view .watch-waiting h2 { font-size: 20px; }
+  .watch-view .watch-waiting p { font-size: 12px; line-height: 1.2; }
+  .match .veil .sheet { gap: 5px; padding: 8px; }
+  .match .veil .sheet h2 { font-size: 22px; }
+  .match .results { padding: 4px 6px; gap: 3px 6px; }
+  .match .results span { font-size: 11px; }
+}

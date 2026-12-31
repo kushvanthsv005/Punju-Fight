@@ -125,7 +125,7 @@
 
   /* Tall content is reachable inside the bounded panel, never by dragging
      the page sideways or scrolling the game shell. */
-  .app > .content {
+  .app > .region-content > .content {
     flex: 1 1 0;
     display: block;
     min-height: 0;
@@ -139,7 +139,7 @@
     padding: 7px var(--pf-inset-right) 8px var(--pf-inset-left);
     animation: none;
   }
-  .app > .content:has(.festivalVeil) {
+  .app > .region-content > .content:has(.festivalVeil) {
     overflow: visible;
   }
   .content > .sheet:not(.home) {

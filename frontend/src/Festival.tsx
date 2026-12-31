@@ -1,3 +1,4 @@
+import { PageRegion } from "./PageRegion";
 import { useEffect, useRef, useState } from "react";
 import {
   Check,
@@ -151,7 +152,7 @@ export function ArenaPicker({
                 <h3>{name(view)}</h3>
               </div>
             </div>
-            <div className="sites">
+            <PageRegion className="sites" te={o.te}>
               {stages.map((_, i) => (
                 <button
                   key={i}
@@ -164,7 +165,7 @@ export function ArenaPicker({
                   {i === choice && <Check size={19} />}
                 </button>
               ))}
-            </div>
+            </PageRegion>
             <div className="row foot">
               {s && "mode" in s && s.mode === "tournament" ? (
                 <small>
